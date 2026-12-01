@@ -40,7 +40,7 @@ public class PhoneStore {
         }
         this.name = name.trim();
     }
-
+    
     /**
      * Додає телефон до магазину.
      *
@@ -55,4 +55,39 @@ public class PhoneStore {
     }
 
     /**
-     * Повертає кількість
+     * Повертає кількість телефонів у магазині.
+     *
+     * @return кількість телефонів
+     */
+    public int size() {
+        return phones.size();
+    }
+
+    /**
+     * Повертає телефон за індексом.
+     *
+     * @param index індекс від 0
+     * @return телефон
+     * @throws IllegalArgumentException якщо індекс поза межами списку
+     */
+    public Phone getPhone(int index) {
+        if (index < 0 || index >= phones.size()) {
+            throw new IllegalArgumentException("Невірний індекс: " + index);
+        }
+        return phones.get(index);
+    }
+
+    /**
+     * Повертає текстове представлення магазину з усіма телефонами.
+     *
+     * @return рядок з назвою та списком телефонів
+     */
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder("Магазин \"" + name + "\" (" + phones.size() + " шт.):");
+        for (int i = 0; i < phones.size(); i++) {
+            sb.append("\n").append(i + 1).append(". ").append(phones.get(i));
+        }
+        return sb.toString();
+    }
+}
