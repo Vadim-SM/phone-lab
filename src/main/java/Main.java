@@ -1,8 +1,7 @@
-import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер програми: консольне меню для роботи зі списком телефонів.
+ * Драйвер програми: консольне меню для роботи з магазином телефонів.
  */
 public class Main {
 
@@ -12,8 +11,9 @@ public class Main {
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
+        printHeader();
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Phone> phones = new ArrayList<>();
+        PhoneStore store = new PhoneStore("Phone Shop");
 
         boolean running = true;
         while (running) {
@@ -22,21 +22,37 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    createPhone(scanner, phones);
+                    createPhone(scanner, store);
                     break;
                 case 2:
-                    printAll(phones);
+                    System.out.println("\n" + store);
                     break;
                 case 3:
+                    copyPhone(scanner, store);
+                    break;
+                case 4:
+                    System.out.println("Створено об'єктів Phone: " + Phone.getCount());
+                    break;
+                case 5:
                     running = false;
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт 1, 2 або 3.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 5.");
             }
         }
 
         scanner.close();
+    }
+
+    /**
+     * Виводить інформаційну шапку програми.
+     */
+    private static void printHeader() {
+        System.out.println("==============================");
+        System.out.println(" Практична робота №6");
+        System.out.println(" Магазин телефонів (варіант 3)");
+        System.out.println("==============================");
     }
 
     /**
@@ -46,29 +62,28 @@ public class Main {
         System.out.println("\n=== МЕНЮ ===");
         System.out.println("1. Створити новий телефон");
         System.out.println("2. Вивести всі телефони");
-        System.out.println("3. Завершити роботу");
+        System.out.println("3. Копіювати телефон");
+        System.out.println("4. Показати лічильник створених об'єктів");
+        System.out.println("5. Завершити роботу");
     }
 
     /**
-     * Зчитує дані, створює телефон і додає його до списку.
-     * Якщо клас відхилив дані (IllegalArgumentException), виводить помилку
-     * і повертається в меню.
+     * Зчитує дані, створює телефон і додає його до магазину.
      *
      * @param scanner джерело введення
-     * @param phones  список, до якого додається телефон
+     * @param store   магазин
      */
-    private static void createPhone(Scanner scanner, ArrayList<Phone> phones) {
+    private static void createPhone(Scanner scanner, PhoneStore store) {
         System.out.println("\nВведіть дані нового телефону:");
         String brand = readNonEmpty(scanner, "Бренд: ");
         String model = readNonEmpty(scanner, "Модель: ");
         double price = readDouble(scanner, "Ціна: ");
         int memory = readInt(scanner, "Пам'ять (ГБ): ");
-        String color = readNonEmpty(scanner, "Колір: ");
+        Color color = readColor(scanner);
         int year = readInt(scanner, "Рік випуску (2000-2030): ");
 
         try {
-            Phone phone = new Phone(brand, model, price, memory, color, year);
-            phones.add(phone);
+            store.addPhone(new Phone(brand, model, price, memory, color, year));
             System.out.println("Телефон додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
@@ -77,18 +92,44 @@ public class Main {
     }
 
     /**
-     * Виводить усі телефони зі списку через toString().
+     * Копіює телефон за номером за допомогою конструктора копіювання.
      *
-     * @param phones список телефонів
+     * @param scanner джерело введення
+     * @param store   магазин
      */
-    private static void printAll(ArrayList<Phone> phones) {
-        if (phones.isEmpty()) {
-            System.out.println("Список порожній.");
+    private static void copyPhone(Scanner scanner, PhoneStore store) {
+        if (store.size() == 0) {
+            System.out.println("Список порожній, копіювати нічого.");
             return;
         }
-        System.out.println("\n=== Список телефонів ===");
-        for (int i = 0; i < phones.size(); i++) {
-            System.out.println((i + 1) + ". " + phones.get(i));
+        int number = readInt(scanner, "Номер телефону для копіювання (1-" + store.size() + "): ");
+        try {
+            Phone copy = new Phone(store.getPhone(number - 1));
+            store.addPhone(copy);
+            System.out.println("Копію додано: " + copy);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зчитує колір, пропонуючи значення перерахування Color.
+     *
+     * @param scanner джерело введення
+     * @return обраний колір
+     */
+    private static Color readColor(Scanner scanner) {
+        Color[] colors = Color.values();
+        System.out.println("Оберіть колір:");
+        for (int i = 0; i < colors.length; i++) {
+            System.out.println((i + 1) + ". " + colors[i]);
+        }
+        while (true) {
+            int number = readInt(scanner, "Номер кольору: ");
+            if (number >= 1 && number <= colors.length) {
+                return colors[number - 1];
+            }
+            System.out.println("Помилка: оберіть номер від 1 до " + colors.length + ".");
         }
     }
 
