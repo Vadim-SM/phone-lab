@@ -9,7 +9,7 @@ public class Phone {
     private String model;
     private double price;
     private int memoryGb;
-    private String color;
+    private Color color;
     private int year;
 
     /**
@@ -19,11 +19,11 @@ public class Phone {
      * @param model    модель (не порожня)
      * @param price    ціна (більша за 0)
      * @param memoryGb обсяг пам'яті в ГБ (більший за 0)
-     * @param color    колір (не порожній)
+     * @param color    колір (не null)
      * @param year     рік випуску (від 2000 до 2030)
      * @throws IllegalArgumentException якщо будь-який параметр некоректний
      */
-    public Phone(String brand, String model, double price, int memoryGb, String color, int year) {
+    public Phone(String brand, String model, double price, int memoryGb, Color color, int year) {
         setBrand(brand);
         setModel(model);
         setPrice(price);
@@ -33,6 +33,8 @@ public class Phone {
     }
 
     /**
+     * Повертає бренд телефону.
+     *
      * @return бренд телефону
      */
     public String getBrand() {
@@ -40,6 +42,8 @@ public class Phone {
     }
 
     /**
+     * Встановлює бренд телефону.
+     *
      * @param brand новий бренд
      * @throws IllegalArgumentException якщо бренд null або порожній
      */
@@ -51,6 +55,8 @@ public class Phone {
     }
 
     /**
+     * Повертає модель телефону.
+     *
      * @return модель телефону
      */
     public String getModel() {
@@ -58,6 +64,8 @@ public class Phone {
     }
 
     /**
+     * Встановлює модель телефону.
+     *
      * @param model нова модель
      * @throws IllegalArgumentException якщо модель null або порожня
      */
@@ -69,6 +77,8 @@ public class Phone {
     }
 
     /**
+     * Повертає ціну телефону.
+     *
      * @return ціна телефону
      */
     public double getPrice() {
@@ -76,6 +86,8 @@ public class Phone {
     }
 
     /**
+     * Встановлює ціну телефону.
+     *
      * @param price нова ціна
      * @throws IllegalArgumentException якщо ціна не додатна
      */
@@ -87,6 +99,8 @@ public class Phone {
     }
 
     /**
+     * Повертає обсяг пам'яті.
+     *
      * @return обсяг пам'яті в ГБ
      */
     public int getMemoryGb() {
@@ -94,6 +108,8 @@ public class Phone {
     }
 
     /**
+     * Встановлює обсяг пам'яті.
+     *
      * @param memoryGb новий обсяг пам'яті в ГБ
      * @throws IllegalArgumentException якщо обсяг не додатний
      */
@@ -105,24 +121,30 @@ public class Phone {
     }
 
     /**
+     * Повертає колір телефону.
+     *
      * @return колір телефону
      */
-    public String getColor() {
+    public Color getColor() {
         return color;
     }
 
     /**
+     * Встановлює колір телефону.
+     *
      * @param color новий колір
-     * @throws IllegalArgumentException якщо колір null або порожній
+     * @throws IllegalArgumentException якщо колір null
      */
-    public void setColor(String color) {
-        if (color == null || color.trim().isEmpty()) {
-            throw new IllegalArgumentException("Колір не може бути порожнім");
+    public void setColor(Color color) {
+        if (color == null) {
+            throw new IllegalArgumentException("Колір не може бути null");
         }
-        this.color = color.trim();
+        this.color = color;
     }
 
     /**
+     * Повертає рік випуску.
+     *
      * @return рік випуску
      */
     public int getYear() {
@@ -130,6 +152,8 @@ public class Phone {
     }
 
     /**
+     * Встановлює рік випуску.
+     *
      * @param year новий рік випуску
      * @throws IllegalArgumentException якщо рік поза межами 2000-2030
      */
@@ -149,7 +173,7 @@ public class Phone {
     public String toString() {
         return "Phone{brand='" + brand + "', model='" + model
                 + "', price=" + price + ", memoryGb=" + memoryGb
-                + ", color='" + color + "', year=" + year + "}";
+                + ", color=" + color + ", year=" + year + "}";
     }
 
     /**
@@ -168,11 +192,13 @@ public class Phone {
                 && year == phone.year
                 && Objects.equals(brand, phone.brand)
                 && Objects.equals(model, phone.model)
-                && Objects.equals(color, phone.color);
+                && color == phone.color;
     }
 
     /**
-     * @return хеш-код, узгоджений з equals
+     * Повертає хеш-код, узгоджений з equals.
+     *
+     * @return хеш-код
      */
     @Override
     public int hashCode() {
