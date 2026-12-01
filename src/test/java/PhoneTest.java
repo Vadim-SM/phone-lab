@@ -3,8 +3,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Автотести для класу {@link Phone}: перевіряють валідацію
- * в конструкторі та сетерах.
+ * Автотести для класу {@link Phone}: валідація, конструктор копіювання
+ * та статичний лічильник.
  */
 class PhoneTest {
 
@@ -14,7 +14,7 @@ class PhoneTest {
      * @return валідний об'єкт Phone
      */
     private Phone validPhone() {
-        return new Phone("Apple", "iPhone 15", 899.99, 128, "Black", 2023);
+        return new Phone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023);
     }
 
     /**
@@ -38,13 +38,13 @@ class PhoneTest {
     }
 
     /**
-     * Сетер року має відхиляти значення поза діапазоном.
+     * Сетер кольору має відхиляти null.
      */
     @Test
-    void shouldThrowExceptionWhenInvalidYearInSetter() {
+    void shouldThrowExceptionWhenNullColorInSetter() {
         Phone phone = validPhone();
 
-        assertThrows(IllegalArgumentException.class, () -> phone.setYear(1990));
+        assertThrows(IllegalArgumentException.class, () -> phone.setColor(null));
     }
 
     /**
@@ -57,24 +57,37 @@ class PhoneTest {
     }
 
     /**
-     * Конструктор має створювати об'єкт при коректних даних.
+     * Конструктор копіювання має створювати рівний, але окремий об'єкт.
      */
     @Test
-    void shouldCreatePhoneWhenDataIsValid() {
-        Phone phone = validPhone();
+    void shouldCreateEqualButSeparateObjectWhenCopying() {
+        Phone original = validPhone();
+        Phone copy = new Phone(original);
 
-        assertEquals("Apple", phone.getBrand());
-        assertEquals(2023, phone.getYear());
+        assertEquals(original, copy);
+        assertNotSame(original, copy);
     }
 
     /**
-     * Сетер бренду має обрізати зайві пробіли.
+     * Конструктор копіювання має відхиляти null.
      */
     @Test
-    void shouldTrimBrandInSetter() {
-        Phone phone = validPhone();
-        phone.setBrand("  Samsung  ");
+    void shouldThrowExceptionWhenCopyingNull() {
+        assertThrows(IllegalArgumentException.class, () -> new Phone((Phone) null));
+    }
 
-        assertEquals("Samsung", phone.getBrand());
+    /**
+     * Лічильник має збільшуватися після створення об'єкта
+     * і не збільшуватися при невдалому створенні.
+     */
+    @Test
+    void shouldIncreaseCountOnlyForSuccessfullyCreatedObjects() {
+        int before = Phone.getCount();
+        validPhone();
+        assertEquals(before + 1, Phone.getCount());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Phone("", "X", -5, 0, null, 1900));
+        assertEquals(before + 1, Phone.getCount());
     }
 }
