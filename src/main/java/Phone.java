@@ -33,6 +33,24 @@ public class Phone {
     }
 
     /**
+     * Конструктор копіювання: створює новий телефон з тими самими даними.
+     *
+     * @param other телефон, який копіюється
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    public Phone(Phone other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Телефон для копіювання не може бути null");
+        }
+        setBrand(other.brand);
+        setModel(other.model);
+        setPrice(other.price);
+        setMemoryGb(other.memoryGb);
+        setColor(other.color);
+        setYear(other.year);
+    }
+
+    /**
      * Повертає бренд телефону.
      *
      * @return бренд телефону
