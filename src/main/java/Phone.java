@@ -2,6 +2,7 @@ import java.util.Objects;
 
 /**
  * Клас, що описує мобільний телефон.
+ * Усі поля перевіряються на коректність у конструкторі та сетерах.
  */
 public class Phone {
     private String brand;
@@ -12,22 +13,23 @@ public class Phone {
     private int year;
 
     /**
-     * Створює новий телефон.
+     * Створює новий телефон з перевіркою всіх параметрів.
      *
-     * @param brand    бренд
-     * @param model    модель
-     * @param price    ціна
-     * @param memoryGb обсяг пам'яті в ГБ
-     * @param color    колір
-     * @param year     рік випуску
+     * @param brand    бренд (не порожній)
+     * @param model    модель (не порожня)
+     * @param price    ціна (більша за 0)
+     * @param memoryGb обсяг пам'яті в ГБ (більший за 0)
+     * @param color    колір (не порожній)
+     * @param year     рік випуску (від 2000 до 2030)
+     * @throws IllegalArgumentException якщо будь-який параметр некоректний
      */
     public Phone(String brand, String model, double price, int memoryGb, String color, int year) {
-        this.brand = brand;
-        this.model = model;
-        this.price = price;
-        this.memoryGb = memoryGb;
-        this.color = color;
-        this.year = year;
+        setBrand(brand);
+        setModel(model);
+        setPrice(price);
+        setMemoryGb(memoryGb);
+        setColor(color);
+        setYear(year);
     }
 
     /**
@@ -39,9 +41,13 @@ public class Phone {
 
     /**
      * @param brand новий бренд
+     * @throws IllegalArgumentException якщо бренд null або порожній
      */
     public void setBrand(String brand) {
-        this.brand = brand;
+        if (brand == null || brand.trim().isEmpty()) {
+            throw new IllegalArgumentException("Бренд не може бути порожнім");
+        }
+        this.brand = brand.trim();
     }
 
     /**
@@ -53,9 +59,13 @@ public class Phone {
 
     /**
      * @param model нова модель
+     * @throws IllegalArgumentException якщо модель null або порожня
      */
     public void setModel(String model) {
-        this.model = model;
+        if (model == null || model.trim().isEmpty()) {
+            throw new IllegalArgumentException("Модель не може бути порожньою");
+        }
+        this.model = model.trim();
     }
 
     /**
@@ -67,8 +77,12 @@ public class Phone {
 
     /**
      * @param price нова ціна
+     * @throws IllegalArgumentException якщо ціна не додатна
      */
     public void setPrice(double price) {
+        if (price <= 0 || Double.isNaN(price) || Double.isInfinite(price)) {
+            throw new IllegalArgumentException("Ціна має бути додатним числом");
+        }
         this.price = price;
     }
 
@@ -81,8 +95,12 @@ public class Phone {
 
     /**
      * @param memoryGb новий обсяг пам'яті в ГБ
+     * @throws IllegalArgumentException якщо обсяг не додатний
      */
     public void setMemoryGb(int memoryGb) {
+        if (memoryGb <= 0) {
+            throw new IllegalArgumentException("Пам'ять має бути більшою за 0");
+        }
         this.memoryGb = memoryGb;
     }
 
@@ -95,9 +113,13 @@ public class Phone {
 
     /**
      * @param color новий колір
+     * @throws IllegalArgumentException якщо колір null або порожній
      */
     public void setColor(String color) {
-        this.color = color;
+        if (color == null || color.trim().isEmpty()) {
+            throw new IllegalArgumentException("Колір не може бути порожнім");
+        }
+        this.color = color.trim();
     }
 
     /**
@@ -109,8 +131,12 @@ public class Phone {
 
     /**
      * @param year новий рік випуску
+     * @throws IllegalArgumentException якщо рік поза межами 2000-2030
      */
     public void setYear(int year) {
+        if (year < 2000 || year > 2030) {
+            throw new IllegalArgumentException("Рік має бути від 2000 до 2030");
+        }
         this.year = year;
     }
 
