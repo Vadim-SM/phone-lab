@@ -2,14 +2,14 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер програми: консольне меню для роботи зі списком телефонів.
- * Усі об'єкти (Phone, SmartPhone, KeypadPhone) зберігаються в одному
- * списку з базовим типом Phone.
+ * Драйвер програми: консольне меню для роботи з ієрархією телефонів.
+ * Усі об'єкти (Phone, SmartPhone, KeypadPhone, Tablet, GamingPhone)
+ * зберігаються в одному списку з базовим типом Phone.
  */
 public class Main {
 
     /**
-     * Точка входу в програму.
+     * Точка входу в програму. Колекція на старті порожня.
      *
      * @param args аргументи командного рядка (не використовуються)
      */
@@ -25,23 +25,17 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    createPhone(scanner, phones);
+                    createObject(scanner, phones);
                     break;
                 case 2:
-                    createSmartPhone(scanner, phones);
-                    break;
-                case 3:
-                    createKeypadPhone(scanner, phones);
-                    break;
-                case 4:
                     printAll(phones);
                     break;
-                case 5:
+                case 3:
                     running = false;
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 5.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 3.");
             }
         }
 
@@ -53,103 +47,24 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №7");
+        System.out.println(" Практична робота №8");
         System.out.println(" Телефони (варіант 3)");
         System.out.println("==============================");
     }
 
     /**
-     * Виводить меню.
+     * Виводить головне меню.
      */
     private static void printMenu() {
         System.out.println("\n=== МЕНЮ ===");
-        System.out.println("1. Створити телефон (Phone)");
-        System.out.println("2. Створити смартфон (SmartPhone)");
-        System.out.println("3. Створити кнопковий телефон (KeypadPhone)");
-        System.out.println("4. Вивести всі телефони");
-        System.out.println("5. Завершити роботу");
+        System.out.println("1. Створити новий об'єкт");
+        System.out.println("2. Вивести інформацію про всі об'єкти");
+        System.out.println("3. Завершити роботу");
     }
 
     /**
-     * Створює звичайний телефон і додає його до списку.
-     *
-     * @param scanner джерело введення
-     * @param phones  список телефонів
-     */
-    private static void createPhone(Scanner scanner, ArrayList<Phone> phones) {
-        System.out.println("\nВведіть дані телефону:");
-        String brand = readNonEmpty(scanner, "Бренд: ");
-        String model = readNonEmpty(scanner, "Модель: ");
-        double price = readDouble(scanner, "Ціна: ");
-        int memory = readInt(scanner, "Пам'ять (ГБ): ");
-        Color color = readColor(scanner);
-        int year = readInt(scanner, "Рік випуску (2000-2030): ");
-
-        try {
-            phones.add(new Phone(brand, model, price, memory, color, year));
-            System.out.println("Телефон додано.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
-            System.out.println("Телефон не створено.");
-        }
-    }
-
-    /**
-     * Створює смартфон і додає його до списку (як об'єкт типу Phone).
-     *
-     * @param scanner джерело введення
-     * @param phones  список телефонів
-     */
-    private static void createSmartPhone(Scanner scanner, ArrayList<Phone> phones) {
-        System.out.println("\nВведіть дані смартфона:");
-        String brand = readNonEmpty(scanner, "Бренд: ");
-        String model = readNonEmpty(scanner, "Модель: ");
-        double price = readDouble(scanner, "Ціна: ");
-        int memory = readInt(scanner, "Пам'ять (ГБ): ");
-        Color color = readColor(scanner);
-        int year = readInt(scanner, "Рік випуску (2000-2030): ");
-        String os = readNonEmpty(scanner, "Операційна система: ");
-        int cameras = readInt(scanner, "Кількість камер (1-10): ");
-
-        try {
-            phones.add(new SmartPhone(brand, model, price, memory, color, year, os, cameras));
-            System.out.println("Смартфон додано.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
-            System.out.println("Смартфон не створено.");
-        }
-    }
-
-    /**
-     * Створює кнопковий телефон і додає його до списку (як об'єкт типу Phone).
-     *
-     * @param scanner джерело введення
-     * @param phones  список телефонів
-     */
-    private static void createKeypadPhone(Scanner scanner, ArrayList<Phone> phones) {
-        System.out.println("\nВведіть дані кнопкового телефона:");
-        String brand = readNonEmpty(scanner, "Бренд: ");
-        String model = readNonEmpty(scanner, "Модель: ");
-        double price = readDouble(scanner, "Ціна: ");
-        int memory = readInt(scanner, "Пам'ять (ГБ): ");
-        Color color = readColor(scanner);
-        int year = readInt(scanner, "Рік випуску (2000-2030): ");
-        int buttons = readInt(scanner, "Кількість кнопок (10-60): ");
-        boolean hasRadio = readYesNo(scanner, "Є FM-радіо (так/ні): ");
-
-        try {
-            phones.add(new KeypadPhone(brand, model, price, memory, color, year, buttons, hasRadio));
-            System.out.println("Кнопковий телефон додано.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
-            System.out.println("Кнопковий телефон не створено.");
-        }
-    }
-    
-    /**
-     * Виводить усі телефони зі списку через посилання на базовий тип.
-     * Для кожного елемента викликається toString() його реального класу
-     * (поліморфізм).
+     * Виводить усі об'єкти зі списку через посилання на базовий тип.
+     * Для кожного елемента викликається toString() його реального класу.
      *
      * @param phones список телефонів
      */
@@ -158,10 +73,99 @@ public class Main {
             System.out.println("Список порожній.");
             return;
         }
-        System.out.println("\n=== Список телефонів ===");
+        System.out.println("\n=== Список об'єктів ===");
         for (int i = 0; i < phones.size(); i++) {
             Phone phone = phones.get(i);
             System.out.println((i + 1) + ". " + phone);
+        }
+    }
+
+    /**
+     * Дає обрати тип нового об'єкта й створює його.
+     * Пункт 0 повертає в головне меню без створення.
+     *
+     * @param scanner джерело введення
+     * @param phones  список телефонів
+     */
+    private static void createObject(Scanner scanner, ArrayList<Phone> phones) {
+        System.out.println("\n--- Тип об'єкта ---");
+        System.out.println("1. Phone");
+        System.out.println("2. SmartPhone");
+        System.out.println("3. KeypadPhone");
+        System.out.println("4. Tablet");
+        System.out.println("5. GamingPhone");
+        System.out.println("0. Назад у головне меню");
+
+        int type = readInt(scanner, "Оберіть тип: ");
+        if (type == 0) {
+            System.out.println("Повернення в головне меню.");
+            return;
+        }
+        if (type < 1 || type > 5) {
+            System.out.println("Помилка: оберіть пункт від 0 до 5.");
+            return;
+        }
+
+        System.out.println("\nВведіть спільні дані:");
+        String brand = readNonEmpty(scanner, "Бренд: ");
+        String model = readNonEmpty(scanner, "Модель: ");
+        double price = readDouble(scanner, "Ціна: ");
+        int memory = readInt(scanner, "Пам'ять (ГБ): ");
+        Color color = readColor(scanner);
+        int year = readInt(scanner, "Рік випуску (2000-2030): ");
+
+        try {
+            Phone phone = buildPhone(scanner, type, brand, model, price, memory, color, year);
+            phones.add(phone);
+            System.out.println("Об'єкт додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+            System.out.println("Об'єкт не створено.");
+        }
+    }
+    
+    /**
+     * Зчитує додаткові поля обраного типу й створює об'єкт.
+     *
+     * @param scanner джерело введення
+     * @param type    номер типу (1-5)
+     * @param brand   бренд
+     * @param model   модель
+     * @param price   ціна
+     * @param memory  пам'ять у ГБ
+     * @param color   колір
+     * @param year    рік випуску
+     * @return створений об'єкт
+     * @throws IllegalArgumentException якщо дані некоректні
+     */
+    private static Phone buildPhone(Scanner scanner, int type, String brand, String model,
+                                    double price, int memory, Color color, int year) {
+        switch (type) {
+            case 2: {
+                String os = readNonEmpty(scanner, "Операційна система: ");
+                int cameras = readInt(scanner, "Кількість камер (1-10): ");
+                return new SmartPhone(brand, model, price, memory, color, year, os, cameras);
+            }
+            case 3: {
+                int buttons = readInt(scanner, "Кількість кнопок (10-60): ");
+                boolean radio = readYesNo(scanner, "Є FM-радіо (так/ні): ");
+                return new KeypadPhone(brand, model, price, memory, color, year, buttons, radio);
+            }
+            case 4: {
+                double inches = readDouble(scanner, "Діагональ, дюймів (7-15): ");
+                boolean stylus = readYesNo(scanner, "Підтримка стилуса (так/ні): ");
+                return new Tablet(brand, model, price, memory, color, year, inches, stylus);
+            }
+            case 5: {
+                String os = readNonEmpty(scanner, "Операційна система: ");
+                int cameras = readInt(scanner, "Кількість камер (1-10): ");
+                int hz = readInt(scanner, "Частота екрана, Гц (60-240): ");
+                boolean cooler = readYesNo(scanner, "Є активне охолодження (так/ні): ");
+                return new GamingPhone(brand, model, price, memory, color, year,
+                        os, cameras, hz, cooler);
+            }
+            default:
+                return new Phone(brand, model, price, memory, color, year);
         }
     }
 
@@ -185,7 +189,7 @@ public class Main {
             System.out.println("Помилка: введіть \"так\" або \"ні\".");
         }
     }
-
+    
     /**
      * Зчитує колір, пропонуючи значення перерахування Color.
      *
