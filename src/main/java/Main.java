@@ -31,14 +31,11 @@ public class Main {
                     copyPhone(scanner, store);
                     break;
                 case 4:
-                    System.out.println("Створено об'єктів Phone: " + Phone.getCount());
-                    break;
-                case 5:
                     running = false;
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 5.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 4.");
             }
         }
 
@@ -50,7 +47,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №6");
+        System.out.println(" Практична робота №7");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -63,8 +60,7 @@ public class Main {
         System.out.println("1. Створити новий телефон");
         System.out.println("2. Вивести всі телефони");
         System.out.println("3. Копіювати телефон");
-        System.out.println("4. Показати лічильник створених об'єктів");
-        System.out.println("5. Завершити роботу");
+        System.out.println("4. Завершити роботу");
     }
 
     /**

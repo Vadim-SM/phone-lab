@@ -3,8 +3,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Автотести для класу {@link Phone}: валідація, конструктор копіювання
- * та статичний лічильник.
+ * Автотести для класу {@link Phone}: валідація та конструктор копіювання.
  */
 class PhoneTest {
 
@@ -74,20 +73,5 @@ class PhoneTest {
     @Test
     void shouldThrowExceptionWhenCopyingNull() {
         assertThrows(IllegalArgumentException.class, () -> new Phone((Phone) null));
-    }
-
-    /**
-     * Лічильник має збільшуватися після створення об'єкта
-     * і не збільшуватися при невдалому створенні.
-     */
-    @Test
-    void shouldIncreaseCountOnlyForSuccessfullyCreatedObjects() {
-        int before = Phone.getCount();
-        validPhone();
-        assertEquals(before + 1, Phone.getCount());
-
-        assertThrows(IllegalArgumentException.class,
-                () -> new Phone("", "X", -5, 0, null, 1900));
-        assertEquals(before + 1, Phone.getCount());
     }
 }

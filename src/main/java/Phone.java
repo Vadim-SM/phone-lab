@@ -3,12 +3,8 @@ import java.util.Objects;
 /**
  * Клас, що описує мобільний телефон.
  * Усі поля перевіряються на коректність у конструкторі та сетерах.
- * Клас рахує кількість створених об'єктів.
  */
 public class Phone {
-    /** Кількість створених об'єктів Phone. */
-    private static int count = 0;
-
     private String brand;
     private String model;
     private double price;
@@ -18,7 +14,6 @@ public class Phone {
 
     /**
      * Створює новий телефон з перевіркою всіх параметрів.
-     * Лічильник збільшується лише після успішної перевірки.
      *
      * @param brand    бренд (не порожній)
      * @param model    модель (не порожня)
@@ -35,7 +30,6 @@ public class Phone {
         setMemoryGb(memoryGb);
         setColor(color);
         setYear(year);
-        count++;
     }
 
     /**
@@ -54,16 +48,6 @@ public class Phone {
         setMemoryGb(other.memoryGb);
         setColor(other.color);
         setYear(other.year);
-        count++;
-    }
-
-    /**
-     * Повертає кількість створених об'єктів Phone.
-     *
-     * @return кількість створених телефонів
-     */
-    public static int getCount() {
-        return count;
     }
 
     /**
