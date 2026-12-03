@@ -3,20 +3,21 @@ import java.util.Scanner;
 
 /**
  * Драйвер програми: консольне меню для роботи з ієрархією телефонів.
- * Усі об'єкти (Phone, SmartPhone, KeypadPhone, Tablet, GamingPhone)
- * зберігаються в одному списку з базовим типом Phone.
+ * Дані зчитуються з input.txt на старті й записуються туди при завершенні.
  */
 public class Main {
+    private static final String FILE_NAME = "input.txt";
 
     /**
-     * Точка входу в програму. Колекція на старті порожня.
+     * Точка входу в програму.
      *
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
         printHeader();
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Phone> phones = new ArrayList<>();
+        ArrayList<Phone> phones = PhoneFileStorage.load(FILE_NAME);
+        System.out.println("Завантажено об'єктів: " + phones.size());
 
         boolean running = true;
         while (running) {
@@ -32,6 +33,7 @@ public class Main {
                     break;
                 case 3:
                     running = false;
+                    PhoneFileStorage.save(phones, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     break;
                 default:
@@ -47,7 +49,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №8");
+        System.out.println(" Практична робота №9");
         System.out.println(" Телефони (варіант 3)");
         System.out.println("==============================");
     }
@@ -59,12 +61,11 @@ public class Main {
         System.out.println("\n=== МЕНЮ ===");
         System.out.println("1. Створити новий об'єкт");
         System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу");
+        System.out.println("3. Завершити роботу (зі збереженням)");
     }
 
     /**
      * Виводить усі об'єкти зі списку через посилання на базовий тип.
-     * Для кожного елемента викликається toString() його реального класу.
      *
      * @param phones список телефонів
      */
@@ -123,7 +124,7 @@ public class Main {
             System.out.println("Об'єкт не створено.");
         }
     }
-    
+
     /**
      * Зчитує додаткові поля обраного типу й створює об'єкт.
      *
@@ -189,7 +190,7 @@ public class Main {
             System.out.println("Помилка: введіть \"так\" або \"ні\".");
         }
     }
-    
+
     /**
      * Зчитує колір, пропонуючи значення перерахування Color.
      *
