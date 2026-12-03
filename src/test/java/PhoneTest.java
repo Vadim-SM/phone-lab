@@ -1,9 +1,12 @@
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Автотести для класу {@link Phone}: валідація та конструктор копіювання.
+ * Автотести для класу {@link Phone} та його нащадків
+ * {@link SmartPhone} і {@link KeypadPhone}.
  */
 class PhoneTest {
 
@@ -73,5 +76,49 @@ class PhoneTest {
     @Test
     void shouldThrowExceptionWhenCopyingNull() {
         assertThrows(IllegalArgumentException.class, () -> new Phone((Phone) null));
+    }
+    
+    /**
+     * Сетер смартфона має відхиляти некоректну кількість камер.
+     */
+    @Test
+    void shouldThrowExceptionWhenInvalidCamerasInSmartPhone() {
+        SmartPhone phone = new SmartPhone("Samsung", "S24", 799, 256, Color.BLUE, 2024, "Android", 3);
+
+        assertThrows(IllegalArgumentException.class, () -> phone.setCameras(0));
+    }
+
+    /**
+     * Конструктор смартфона має відхиляти порожню операційну систему.
+     */
+    @Test
+    void shouldThrowExceptionWhenEmptyOsInSmartPhoneConstructor() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new SmartPhone("Samsung", "S24", 799, 256, Color.BLUE, 2024, " ", 3));
+    }
+
+    /**
+     * Конструктор кнопкового телефона має відхиляти некоректну кількість кнопок.
+     */
+    @Test
+    void shouldThrowExceptionWhenInvalidButtonsInKeypadPhoneConstructor() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new KeypadPhone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005, 5, true));
+    }
+
+    /**
+     * Поліморфізм: toString() викликається для реального класу об'єкта,
+     * хоча посилання має базовий тип Phone.
+     */
+    @Test
+    void shouldUseOverriddenToStringThroughBaseTypeReference() {
+        ArrayList<Phone> phones = new ArrayList<>();
+        phones.add(validPhone());
+        phones.add(new SmartPhone("Samsung", "S24", 799, 256, Color.BLUE, 2024, "Android", 3));
+        phones.add(new KeypadPhone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005, 20, true));
+
+        assertTrue(phones.get(0).toString().startsWith("Phone{"));
+        assertTrue(phones.get(1).toString().startsWith("SmartPhone{"));
+        assertTrue(phones.get(2).toString().startsWith("KeypadPhone{"));
     }
 }
