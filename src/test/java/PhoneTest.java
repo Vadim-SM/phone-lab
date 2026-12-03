@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Автотести для класу {@link Phone} та його нащадків
- * {@link SmartPhone} і {@link KeypadPhone}.
+ * Автотести для ієрархії класів: {@link Phone}, {@link SmartPhone},
+ * {@link KeypadPhone}, {@link Tablet} і {@link GamingPhone}.
  */
 class PhoneTest {
 
@@ -107,18 +107,62 @@ class PhoneTest {
     }
 
     /**
-     * Поліморфізм: toString() викликається для реального класу об'єкта,
-     * хоча посилання має базовий тип Phone.
+     * Конструктор планшета має відхиляти некоректну діагональ.
      */
     @Test
-    void shouldUseOverriddenToStringThroughBaseTypeReference() {
+    void shouldThrowExceptionWhenInvalidScreenInTablet() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Tablet("Apple", "iPad", 599, 128, Color.GRAY, 2023, 3, true));
+    }
+
+    /**
+     * Сетер планшета має відхиляти некоректну діагональ.
+     */
+    @Test
+    void shouldThrowExceptionWhenInvalidScreenInTabletSetter() {
+        Tablet tablet = new Tablet("Apple", "iPad", 599, 128, Color.GRAY, 2023, 11, true);
+
+        assertThrows(IllegalArgumentException.class, () -> tablet.setScreenInches(20));
+    }
+
+    /**
+     * Конструктор ігрового смартфона має відхиляти некоректну частоту екрана.
+     */
+    @Test
+    void shouldThrowExceptionWhenInvalidRefreshRateInGamingPhone() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new GamingPhone("Asus", "ROG", 999, 512, Color.BLACK, 2024,
+                        "Android", 3, 30, true));
+    }
+
+    /**
+     * Ігровий смартфон має успадковувати перевірки від SmartPhone.
+     */
+    @Test
+    void shouldInheritValidationFromSmartPhoneInGamingPhone() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new GamingPhone("Asus", "ROG", 999, 512, Color.BLACK, 2024,
+                        " ", 3, 144, true));
+    }
+
+    /**
+     * Поліморфізм: усі п'ять типів в одному списку, toString() реального класу.
+     */
+    @Test
+    void shouldUseOverriddenToStringForAllFiveTypes() {
         ArrayList<Phone> phones = new ArrayList<>();
         phones.add(validPhone());
         phones.add(new SmartPhone("Samsung", "S24", 799, 256, Color.BLUE, 2024, "Android", 3));
         phones.add(new KeypadPhone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005, 20, true));
+        phones.add(new Tablet("Apple", "iPad", 599, 128, Color.GRAY, 2023, 11, true));
+        phones.add(new GamingPhone("Asus", "ROG", 999, 512, Color.BLACK, 2024,
+                "Android", 3, 144, true));
 
         assertTrue(phones.get(0).toString().startsWith("Phone{"));
         assertTrue(phones.get(1).toString().startsWith("SmartPhone{"));
         assertTrue(phones.get(2).toString().startsWith("KeypadPhone{"));
+        assertTrue(phones.get(3).toString().startsWith("Tablet{"));
+        assertTrue(phones.get(4).toString().startsWith("GamingPhone{"));
+        assertTrue(phones.get(4) instanceof SmartPhone);
     }
 }
