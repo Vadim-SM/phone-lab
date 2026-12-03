@@ -1,7 +1,8 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер програми: консольне меню для роботи з магазином телефонів.
+ * Драйвер програми: консольне меню для роботи зі списком телефонів.
  */
 public class Main {
 
@@ -13,7 +14,7 @@ public class Main {
     public static void main(String[] args) {
         printHeader();
         Scanner scanner = new Scanner(System.in);
-        PhoneStore store = new PhoneStore("Phone Shop");
+        ArrayList<Phone> phones = new ArrayList<>();
 
         boolean running = true;
         while (running) {
@@ -22,13 +23,13 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    createPhone(scanner, store);
+                    createPhone(scanner, phones);
                     break;
                 case 2:
-                    System.out.println("\n" + store);
+                    printAll(phones);
                     break;
                 case 3:
-                    copyPhone(scanner, store);
+                    copyPhone(scanner, phones);
                     break;
                 case 4:
                     running = false;
@@ -48,7 +49,7 @@ public class Main {
     private static void printHeader() {
         System.out.println("==============================");
         System.out.println(" Практична робота №7");
-        System.out.println(" Магазин телефонів (варіант 3)");
+        System.out.println(" Телефони (варіант 3)");
         System.out.println("==============================");
     }
 
@@ -64,12 +65,12 @@ public class Main {
     }
 
     /**
-     * Зчитує дані, створює телефон і додає його до магазину.
+     * Зчитує дані, створює телефон і додає його до списку.
      *
      * @param scanner джерело введення
-     * @param store   магазин
+     * @param phones  список телефонів
      */
-    private static void createPhone(Scanner scanner, PhoneStore store) {
+    private static void createPhone(Scanner scanner, ArrayList<Phone> phones) {
         System.out.println("\nВведіть дані нового телефону:");
         String brand = readNonEmpty(scanner, "Бренд: ");
         String model = readNonEmpty(scanner, "Модель: ");
@@ -79,11 +80,27 @@ public class Main {
         int year = readInt(scanner, "Рік випуску (2000-2030): ");
 
         try {
-            store.addPhone(new Phone(brand, model, price, memory, color, year));
+            phones.add(new Phone(brand, model, price, memory, color, year));
             System.out.println("Телефон додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Телефон не створено.");
+        }
+    }
+    
+    /**
+     * Виводить усі телефони зі списку.
+     *
+     * @param phones список телефонів
+     */
+    private static void printAll(ArrayList<Phone> phones) {
+        if (phones.isEmpty()) {
+            System.out.println("Список порожній.");
+            return;
+        }
+        System.out.println("\n=== Список телефонів ===");
+        for (int i = 0; i < phones.size(); i++) {
+            System.out.println((i + 1) + ". " + phones.get(i));
         }
     }
 
@@ -91,21 +108,21 @@ public class Main {
      * Копіює телефон за номером за допомогою конструктора копіювання.
      *
      * @param scanner джерело введення
-     * @param store   магазин
+     * @param phones  список телефонів
      */
-    private static void copyPhone(Scanner scanner, PhoneStore store) {
-        if (store.size() == 0) {
+    private static void copyPhone(Scanner scanner, ArrayList<Phone> phones) {
+        if (phones.isEmpty()) {
             System.out.println("Список порожній, копіювати нічого.");
             return;
         }
-        int number = readInt(scanner, "Номер телефону для копіювання (1-" + store.size() + "): ");
-        try {
-            Phone copy = new Phone(store.getPhone(number - 1));
-            store.addPhone(copy);
-            System.out.println("Копію додано: " + copy);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
+        int number = readInt(scanner, "Номер телефону для копіювання (1-" + phones.size() + "): ");
+        if (number < 1 || number > phones.size()) {
+            System.out.println("Помилка: невірний номер.");
+            return;
         }
+        Phone copy = new Phone(phones.get(number - 1));
+        phones.add(copy);
+        System.out.println("Копію додано: " + copy);
     }
 
     /**
