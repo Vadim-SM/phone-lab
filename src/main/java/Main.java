@@ -3,6 +3,8 @@ import java.util.Scanner;
 
 /**
  * Драйвер програми: консольне меню для роботи зі списком телефонів.
+ * Усі об'єкти (Phone, SmartPhone, KeypadPhone) зберігаються в одному
+ * списку з базовим типом Phone.
  */
 public class Main {
 
@@ -26,17 +28,20 @@ public class Main {
                     createPhone(scanner, phones);
                     break;
                 case 2:
-                    printAll(phones);
+                    createSmartPhone(scanner, phones);
                     break;
                 case 3:
-                    copyPhone(scanner, phones);
+                    createKeypadPhone(scanner, phones);
                     break;
                 case 4:
+                    printAll(phones);
+                    break;
+                case 5:
                     running = false;
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 4.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 5.");
             }
         }
 
@@ -58,20 +63,21 @@ public class Main {
      */
     private static void printMenu() {
         System.out.println("\n=== МЕНЮ ===");
-        System.out.println("1. Створити новий телефон");
-        System.out.println("2. Вивести всі телефони");
-        System.out.println("3. Копіювати телефон");
-        System.out.println("4. Завершити роботу");
+        System.out.println("1. Створити телефон (Phone)");
+        System.out.println("2. Створити смартфон (SmartPhone)");
+        System.out.println("3. Створити кнопковий телефон (KeypadPhone)");
+        System.out.println("4. Вивести всі телефони");
+        System.out.println("5. Завершити роботу");
     }
 
     /**
-     * Зчитує дані, створює телефон і додає його до списку.
+     * Створює звичайний телефон і додає його до списку.
      *
      * @param scanner джерело введення
      * @param phones  список телефонів
      */
     private static void createPhone(Scanner scanner, ArrayList<Phone> phones) {
-        System.out.println("\nВведіть дані нового телефону:");
+        System.out.println("\nВведіть дані телефону:");
         String brand = readNonEmpty(scanner, "Бренд: ");
         String model = readNonEmpty(scanner, "Модель: ");
         double price = readDouble(scanner, "Ціна: ");
@@ -87,9 +93,63 @@ public class Main {
             System.out.println("Телефон не створено.");
         }
     }
+
+    /**
+     * Створює смартфон і додає його до списку (як об'єкт типу Phone).
+     *
+     * @param scanner джерело введення
+     * @param phones  список телефонів
+     */
+    private static void createSmartPhone(Scanner scanner, ArrayList<Phone> phones) {
+        System.out.println("\nВведіть дані смартфона:");
+        String brand = readNonEmpty(scanner, "Бренд: ");
+        String model = readNonEmpty(scanner, "Модель: ");
+        double price = readDouble(scanner, "Ціна: ");
+        int memory = readInt(scanner, "Пам'ять (ГБ): ");
+        Color color = readColor(scanner);
+        int year = readInt(scanner, "Рік випуску (2000-2030): ");
+        String os = readNonEmpty(scanner, "Операційна система: ");
+        int cameras = readInt(scanner, "Кількість камер (1-10): ");
+
+        try {
+            phones.add(new SmartPhone(brand, model, price, memory, color, year, os, cameras));
+            System.out.println("Смартфон додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+            System.out.println("Смартфон не створено.");
+        }
+    }
+
+    /**
+     * Створює кнопковий телефон і додає його до списку (як об'єкт типу Phone).
+     *
+     * @param scanner джерело введення
+     * @param phones  список телефонів
+     */
+    private static void createKeypadPhone(Scanner scanner, ArrayList<Phone> phones) {
+        System.out.println("\nВведіть дані кнопкового телефона:");
+        String brand = readNonEmpty(scanner, "Бренд: ");
+        String model = readNonEmpty(scanner, "Модель: ");
+        double price = readDouble(scanner, "Ціна: ");
+        int memory = readInt(scanner, "Пам'ять (ГБ): ");
+        Color color = readColor(scanner);
+        int year = readInt(scanner, "Рік випуску (2000-2030): ");
+        int buttons = readInt(scanner, "Кількість кнопок (10-60): ");
+        boolean hasRadio = readYesNo(scanner, "Є FM-радіо (так/ні): ");
+
+        try {
+            phones.add(new KeypadPhone(brand, model, price, memory, color, year, buttons, hasRadio));
+            System.out.println("Кнопковий телефон додано.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+            System.out.println("Кнопковий телефон не створено.");
+        }
+    }
     
     /**
-     * Виводить усі телефони зі списку.
+     * Виводить усі телефони зі списку через посилання на базовий тип.
+     * Для кожного елемента викликається toString() його реального класу
+     * (поліморфізм).
      *
      * @param phones список телефонів
      */
@@ -100,29 +160,30 @@ public class Main {
         }
         System.out.println("\n=== Список телефонів ===");
         for (int i = 0; i < phones.size(); i++) {
-            System.out.println((i + 1) + ". " + phones.get(i));
+            Phone phone = phones.get(i);
+            System.out.println((i + 1) + ". " + phone);
         }
     }
 
     /**
-     * Копіює телефон за номером за допомогою конструктора копіювання.
+     * Зчитує відповідь так/ні.
      *
      * @param scanner джерело введення
-     * @param phones  список телефонів
+     * @param message підказка
+     * @return true для "так", false для "ні"
      */
-    private static void copyPhone(Scanner scanner, ArrayList<Phone> phones) {
-        if (phones.isEmpty()) {
-            System.out.println("Список порожній, копіювати нічого.");
-            return;
+    private static boolean readYesNo(Scanner scanner, String message) {
+        while (true) {
+            System.out.print(message);
+            String s = scanner.nextLine().trim().toLowerCase();
+            if (s.equals("так") || s.equals("т") || s.equals("yes") || s.equals("y")) {
+                return true;
+            }
+            if (s.equals("ні") || s.equals("н") || s.equals("no") || s.equals("n")) {
+                return false;
+            }
+            System.out.println("Помилка: введіть \"так\" або \"ні\".");
         }
-        int number = readInt(scanner, "Номер телефону для копіювання (1-" + phones.size() + "): ");
-        if (number < 1 || number > phones.size()) {
-            System.out.println("Помилка: невірний номер.");
-            return;
-        }
-        Phone copy = new Phone(phones.get(number - 1));
-        phones.add(copy);
-        System.out.println("Копію додано: " + copy);
     }
 
     /**
