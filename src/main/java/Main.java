@@ -2,9 +2,8 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер програми: консольне меню для роботи з ієрархією телефонів.
- * Дані зчитуються з input.txt на старті й записуються туди при завершенні.
- * Підтримується пошук об'єктів за кількома критеріями.
+ * Драйвер програми: консольне меню для роботи з магазином телефонів.
+ * Товари зчитуються з input.txt на старті й записуються туди при завершенні.
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -17,8 +16,9 @@ public class Main {
     public static void main(String[] args) {
         printHeader();
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Phone> phones = PhoneFileStorage.load(FILE_NAME);
-        System.out.println("Завантажено об'єктів: " + phones.size());
+        Store store = new Store("Phone Shop");
+        PhoneFileStorage.load(store, FILE_NAME);
+        System.out.println("Завантажено позицій: " + store.size());
 
         boolean running = true;
         while (running) {
@@ -27,17 +27,17 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    searchMenu(scanner, phones);
+                    searchMenu(scanner, store);
                     break;
                 case 2:
-                    createObject(scanner, phones);
+                    createObject(scanner, store);
                     break;
                 case 3:
-                    printAll(phones);
+                    System.out.println("\n" + store);
                     break;
                 case 4:
                     running = false;
-                    PhoneFileStorage.save(phones, FILE_NAME);
+                    PhoneFileStorage.save(store, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     break;
                 default:
@@ -53,8 +53,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №10");
-        System.out.println(" Телефони (варіант 3)");
+        System.out.println(" Практична робота №11");
+        System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
 
@@ -63,213 +63,92 @@ public class Main {
      */
     private static void printMenu() {
         System.out.println("\n=== МЕНЮ ===");
-        System.out.println("1. Пошук об'єкта");
-        System.out.println("2. Створити новий об'єкт");
-        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("1. Пошук товару");
+        System.out.println("2. Додати товар");
+        System.out.println("3. Вивести всі товари");
         System.out.println("4. Завершити роботу (зі збереженням)");
     }
 
     /**
-     * Підменю пошуку: обирає критерій, виконує пошук і виводить результат.
-     * Пункт 0 повертає в головне меню. Колекція не змінюється.
+     * Підменю пошуку. Пункт 0 повертає в головне меню.
      *
      * @param scanner джерело введення
-     * @param phones  список телефонів
+     * @param store   магазин
      */
-    private static void searchMenu(Scanner scanner, ArrayList<Phone> phones) {
-        System.out.println("\n--- Пошук об'єкта ---");
+    private static void searchMenu(Scanner scanner, Store store) {
+        System.out.println("\n--- Пошук товару ---");
         System.out.println("1. За брендом");
         System.out.println("2. За діапазоном ціни");
         System.out.println("3. За мінімальним обсягом пам'яті");
-        System.out.println("4. За типом об'єкта");
         System.out.println("0. Назад у головне меню");
 
         int criterion = readInt(scanner, "Оберіть критерій: ");
-        ArrayList<Phone> found;
+        ArrayList<Integer> found;
 
         switch (criterion) {
             case 0:
                 System.out.println("Повернення в головне меню.");
                 return;
             case 1:
-                found = findByBrand(phones, readNonEmpty(scanner, "Бренд: "));
+                found = store.findByBrand(readNonEmpty(scanner, "Бренд: "));
                 break;
             case 2:
-                found = searchByPrice(scanner, phones);
+                found = searchByPrice(scanner, store);
                 break;
             case 3:
-                found = findByMinMemory(phones, readInt(scanner, "Мінімальна пам'ять (ГБ): "));
-                break;
-            case 4:
-                found = searchByType(scanner, phones);
+                found = store.findByMinMemory(readInt(scanner, "Мінімальна пам'ять (ГБ): "));
                 break;
             default:
-                System.out.println("Помилка: оберіть пункт від 0 до 4.");
+                System.out.println("Помилка: оберіть пункт від 0 до 3.");
                 return;
         }
-        printSearchResult(found);
+        printSearchResult(store, found);
     }
 
     /**
      * Зчитує діапазон ціни й виконує пошук.
      *
      * @param scanner джерело введення
-     * @param phones  список телефонів
-     * @return знайдені телефони
+     * @param store   магазин
+     * @return індекси знайдених позицій
      */
-    private static ArrayList<Phone> searchByPrice(Scanner scanner, ArrayList<Phone> phones) {
+    private static ArrayList<Integer> searchByPrice(Scanner scanner, Store store) {
         double min = readDouble(scanner, "Ціна від: ");
         double max = readDouble(scanner, "Ціна до: ");
         if (min > max) {
-            System.out.println("Межі переставлено: нижня не може бути більшою за верхню.");
             double tmp = min;
             min = max;
             max = tmp;
         }
-        return findByPriceRange(phones, min, max);
-    }
-
-    /**
-     * Дає обрати тип об'єкта зі списку й виконує пошук.
-     *
-     * @param scanner джерело введення
-     * @param phones  список телефонів
-     * @return знайдені телефони
-     */
-    private static ArrayList<Phone> searchByType(Scanner scanner, ArrayList<Phone> phones) {
-        String[] types = {"Phone", "SmartPhone", "KeypadPhone", "Tablet", "GamingPhone"};
-        for (int i = 0; i < types.length; i++) {
-            System.out.println((i + 1) + ". " + types[i]);
-        }
-        while (true) {
-            int number = readInt(scanner, "Номер типу: ");
-            if (number >= 1 && number <= types.length) {
-                return findByType(phones, types[number - 1]);
-            }
-            System.out.println("Помилка: оберіть номер від 1 до " + types.length + ".");
-        }
-    }
-
-    /**
-     * Шукає телефони за брендом без урахування регістру.
-     * Колекція не змінюється.
-     *
-     * @param phones список телефонів
-     * @param brand  бренд для пошуку
-     * @return список знайдених телефонів (може бути порожнім)
-     */
-    private static ArrayList<Phone> findByBrand(ArrayList<Phone> phones, String brand) {
-        ArrayList<Phone> result = new ArrayList<>();
-        for (int i = 0; i < phones.size(); i++) {
-            Phone phone = phones.get(i);
-            if (phone.getBrand().equalsIgnoreCase(brand.trim())) {
-                result.add(phone);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає телефони, ціна яких лежить у заданому діапазоні (включно).
-     * Колекція не змінюється.
-     *
-     * @param phones   список телефонів
-     * @param minPrice мінімальна ціна
-     * @param maxPrice максимальна ціна
-     * @return список знайдених телефонів (може бути порожнім)
-     */
-    private static ArrayList<Phone> findByPriceRange(ArrayList<Phone> phones,
-                                                     double minPrice, double maxPrice) {
-        ArrayList<Phone> result = new ArrayList<>();
-        for (int i = 0; i < phones.size(); i++) {
-            Phone phone = phones.get(i);
-            if (phone.getPrice() >= minPrice && phone.getPrice() <= maxPrice) {
-                result.add(phone);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає телефони з обсягом пам'яті не меншим за задане значення.
-     * Колекція не змінюється.
-     *
-     * @param phones    список телефонів
-     * @param minMemory мінімальний обсяг пам'яті в ГБ
-     * @return список знайдених телефонів (може бути порожнім)
-     */
-    private static ArrayList<Phone> findByMinMemory(ArrayList<Phone> phones, int minMemory) {
-        ArrayList<Phone> result = new ArrayList<>();
-        for (int i = 0; i < phones.size(); i++) {
-            Phone phone = phones.get(i);
-            if (phone.getMemoryGb() >= minMemory) {
-                result.add(phone);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає телефони за точним типом об'єкта (за назвою класу).
-     * Колекція не змінюється.
-     *
-     * @param phones   список телефонів
-     * @param typeName назва класу, наприклад "Tablet"
-     * @return список знайдених телефонів (може бути порожнім)
-     */
-    private static ArrayList<Phone> findByType(ArrayList<Phone> phones, String typeName) {
-        ArrayList<Phone> result = new ArrayList<>();
-        for (int i = 0; i < phones.size(); i++) {
-            Phone phone = phones.get(i);
-            if (phone.getClass().getSimpleName().equals(typeName)) {
-                result.add(phone);
-            }
-        }
-        return result;
+        return store.findByPriceRange(min, max);
     }
 
     /**
      * Виводить результат пошуку або повідомлення про відсутність збігів.
      *
-     * @param found список знайдених телефонів
+     * @param store магазин
+     * @param found індекси знайдених позицій
      */
-    private static void printSearchResult(ArrayList<Phone> found) {
+    private static void printSearchResult(Store store, ArrayList<Integer> found) {
         if (found.isEmpty()) {
-            System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
+            System.out.println("Жоден товар не відповідає умовам пошуку.");
             return;
         }
-        System.out.println("\n=== Знайдено об'єктів: " + found.size() + " ===");
+        System.out.println("\n=== Знайдено позицій: " + found.size() + " ===");
         for (int i = 0; i < found.size(); i++) {
-            System.out.println((i + 1) + ". " + found.get(i));
+            System.out.println((i + 1) + ". " + store.describe(found.get(i)));
         }
     }
 
     /**
-     * Виводить усі об'єкти зі списку через посилання на базовий тип.
-     *
-     * @param phones список телефонів
-     */
-    private static void printAll(ArrayList<Phone> phones) {
-        if (phones.isEmpty()) {
-            System.out.println("Список порожній.");
-            return;
-        }
-        System.out.println("\n=== Список об'єктів ===");
-        for (int i = 0; i < phones.size(); i++) {
-            Phone phone = phones.get(i);
-            System.out.println((i + 1) + ". " + phone);
-        }
-    }
-    
-    /**
-     * Дає обрати тип нового об'єкта й створює його.
-     * Пункт 0 повертає в головне меню без створення.
+     * Дає обрати тип товару, вводить дані й додає в магазин через addNewPhone.
+     * Пункт 0 повертає в головне меню.
      *
      * @param scanner джерело введення
-     * @param phones  список телефонів
+     * @param store   магазин
      */
-    private static void createObject(Scanner scanner, ArrayList<Phone> phones) {
-        System.out.println("\n--- Тип об'єкта ---");
+    private static void createObject(Scanner scanner, Store store) {
+        System.out.println("\n--- Тип товару ---");
         System.out.println("1. Phone");
         System.out.println("2. SmartPhone");
         System.out.println("3. KeypadPhone");
@@ -297,14 +176,15 @@ public class Main {
 
         try {
             Phone phone = buildPhone(scanner, type, brand, model, price, memory, color, year);
-            phones.add(phone);
-            System.out.println("Об'єкт додано.");
+            int quantity = readInt(scanner, "Кількість: ");
+            store.addNewPhone(phone, quantity);
+            System.out.println("Товар додано.");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
-            System.out.println("Об'єкт не створено.");
+            System.out.println("Товар не додано.");
         }
     }
-
+    
     /**
      * Зчитує додаткові поля обраного типу й створює об'єкт.
      *

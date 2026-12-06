@@ -1,5 +1,5 @@
-Phone;Apple;iPhone 15;899.99;128;BLACK;2023
-SmartPhone;Samsung;S24;799.0;256;BLUE;2024;Android;3
-KeypadPhone;Nokia;3310;59.9;1;GRAY;2005;20;true
-Tablet;Apple;iPad;599.0;128;GRAY;2023;11.0;true
-GamingPhone;Asus;ROG;999.0;512;BLACK;2024;Android;3;144;true
+Phone;Apple;iPhone 15;899.99;128;BLACK;2023;8
+SmartPhone;Samsung;S24;799.0;256;BLUE;2024;Android;3;10
+KeypadPhone;Nokia;3310;59.9;1;GRAY;2005;20;true;7
+Tablet;Apple;iPad;599.0;128;GRAY;2023;11.0;true;4
+GamingPhone;Asus;ROG;999.0;512;BLACK;2024;Android;3;144;true;2
