@@ -3,25 +3,25 @@ import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
 
 /**
- * Зберігання та відновлення колекції телефонів у текстовому файлі.
- * Формат: один об'єкт на рядок, поля розділені символом ";".
- * Перше поле визначає тип об'єкта.
+ * Зберігання та відновлення магазину телефонів у текстовому файлі.
+ * Формат: один товар на рядок, поля розділені символом ";".
+ * Перше поле визначає тип об'єкта, останнє поле це кількість.
+ * Рядок без кількості (старий формат) вважається кількістю 1.
  */
 public class PhoneFileStorage {
     private static final String SEPARATOR = ";";
 
     /**
-     * Зчитує телефони з файлу. Некоректні рядки пропускаються
-     * з повідомленням. Якщо файлу немає, повертається порожній список.
+     * Зчитує товари з файлу й додає їх у магазин через addNewPhone.
+     * Некоректні рядки пропускаються з повідомленням.
+     * Якщо файлу немає, магазин залишається порожнім.
      *
+     * @param store    магазин, до якого додаються товари
      * @param fileName ім'я файлу
-     * @return список прочитаних телефонів
      */
-    public static ArrayList<Phone> load(String fileName) {
-        ArrayList<Phone> phones = new ArrayList<>();
+    public static void load(Store store, String fileName) {
         try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
             String line;
             int lineNumber = 0;
@@ -31,38 +31,62 @@ public class PhoneFileStorage {
                     continue;
                 }
                 try {
-                    phones.add(parseLine(line));
+                    loadLine(store, line);
                 } catch (IllegalArgumentException e) {
                     System.out.println("Рядок " + lineNumber + " пропущено: " + e.getMessage());
                 }
             }
         } catch (IOException e) {
             System.out.println("Файл " + fileName + " не прочитано (" + e.getMessage()
-                    + "). Починаємо з порожньої колекції.");
+                    + "). Починаємо з порожнього магазину.");
         }
-        return phones;
     }
 
     /**
-     * Записує всі телефони у файл (перезаписує його).
+     * Записує весь магазин у файл (перезаписує його).
      *
-     * @param phones   список телефонів
+     * @param store    магазин
      * @param fileName ім'я файлу
      */
-    public static void save(ArrayList<Phone> phones, String fileName) {
+    public static void save(Store store, String fileName) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
-            for (int i = 0; i < phones.size(); i++) {
-                writer.write(toLine(phones.get(i)));
+            for (int i = 0; i < store.size(); i++) {
+                writer.write(toLine(store.getPhone(i)) + SEPARATOR + store.getQuantity(i));
                 writer.newLine();
             }
-            System.out.println("Збережено об'єктів: " + phones.size());
+            System.out.println("Збережено позицій: " + store.size());
         } catch (IOException e) {
             System.out.println("Помилка запису: " + e.getMessage());
         }
     }
 
     /**
-     * Перетворює телефон на рядок файлу.
+     * Розбирає рядок, відокремлює кількість і додає товар у магазин.
+     *
+     * @param store магазин
+     * @param line  рядок файлу
+     * @throws IllegalArgumentException якщо рядок некоректний
+     */
+    static void loadLine(Store store, String line) {
+        String[] f = line.split(SEPARATOR, -1);
+        String type = f[0].trim();
+        int expected = expectedFields(type);
+        int quantity = 1;
+        String phonePart = line;
+        if (f.length == expected + 1) {
+            try {
+                quantity = Integer.parseInt(f[f.length - 1].trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("некоректна кількість");
+            }
+            int cut = line.lastIndexOf(SEPARATOR);
+            phonePart = line.substring(0, cut);
+        }
+        store.addNewPhone(parseLine(phonePart), quantity);
+    }
+
+    /**
+     * Перетворює телефон на рядок файлу (без кількості).
      *
      * @param phone телефон
      * @return рядок у форматі файлу
@@ -96,7 +120,7 @@ public class PhoneFileStorage {
     }
 
     /**
-     * Створює телефон з рядка файлу.
+     * Створює телефон з рядка файлу (без кількості).
      *
      * @param line рядок файлу
      * @return створений об'єкт
@@ -143,7 +167,7 @@ public class PhoneFileStorage {
     }
 
     /**
-     * Повертає очікувану кількість полів для типу.
+     * Повертає очікувану кількість полів типу (без кількості товару).
      *
      * @param type назва типу
      * @return кількість полів
