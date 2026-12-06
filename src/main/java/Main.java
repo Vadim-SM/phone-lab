@@ -49,7 +49,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №9");
+        System.out.println(" Практична робота №10");
         System.out.println(" Телефони (варіант 3)");
         System.out.println("==============================");
     }
@@ -62,6 +62,100 @@ public class Main {
         System.out.println("1. Створити новий об'єкт");
         System.out.println("2. Вивести інформацію про всі об'єкти");
         System.out.println("3. Завершити роботу (зі збереженням)");
+    }
+
+    /**
+     * Шукає телефони за брендом без урахування регістру.
+     * Колекція не змінюється.
+     *
+     * @param phones список телефонів
+     * @param brand  бренд для пошуку
+     * @return список знайдених телефонів (може бути порожнім)
+     */
+    private static ArrayList<Phone> findByBrand(ArrayList<Phone> phones, String brand) {
+        ArrayList<Phone> result = new ArrayList<>();
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getBrand().equalsIgnoreCase(brand.trim())) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає телефони, ціна яких лежить у заданому діапазоні (включно).
+     * Колекція не змінюється.
+     *
+     * @param phones   список телефонів
+     * @param minPrice мінімальна ціна
+     * @param maxPrice максимальна ціна
+     * @return список знайдених телефонів (може бути порожнім)
+     */
+    private static ArrayList<Phone> findByPriceRange(ArrayList<Phone> phones,
+                                                     double minPrice, double maxPrice) {
+        ArrayList<Phone> result = new ArrayList<>();
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getPrice() >= minPrice && phone.getPrice() <= maxPrice) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає телефони з обсягом пам'яті не меншим за задане значення.
+     * Колекція не змінюється.
+     *
+     * @param phones    список телефонів
+     * @param minMemory мінімальний обсяг пам'яті в ГБ
+     * @return список знайдених телефонів (може бути порожнім)
+     */
+    private static ArrayList<Phone> findByMinMemory(ArrayList<Phone> phones, int minMemory) {
+        ArrayList<Phone> result = new ArrayList<>();
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getMemoryGb() >= minMemory) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає телефони за точним типом об'єкта (за назвою класу).
+     * Колекція не змінюється.
+     *
+     * @param phones   список телефонів
+     * @param typeName назва класу, наприклад "Tablet"
+     * @return список знайдених телефонів (може бути порожнім)
+     */
+    private static ArrayList<Phone> findByType(ArrayList<Phone> phones, String typeName) {
+        ArrayList<Phone> result = new ArrayList<>();
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getClass().getSimpleName().equals(typeName)) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Виводить результат пошуку або повідомлення про відсутність збігів.
+     *
+     * @param found список знайдених телефонів
+     */
+    private static void printSearchResult(ArrayList<Phone> found) {
+        if (found.isEmpty()) {
+            System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
+            return;
+        }
+        System.out.println("\n=== Знайдено об'єктів: " + found.size() + " ===");
+        for (int i = 0; i < found.size(); i++) {
+            System.out.println((i + 1) + ". " + found.get(i));
+        }
     }
 
     /**
@@ -80,7 +174,7 @@ public class Main {
             System.out.println((i + 1) + ". " + phone);
         }
     }
-
+    
     /**
      * Дає обрати тип нового об'єкта й створює його.
      * Пункт 0 повертає в головне меню без створення.
