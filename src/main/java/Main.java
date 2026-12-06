@@ -4,6 +4,7 @@ import java.util.Scanner;
 /**
  * Драйвер програми: консольне меню для роботи з ієрархією телефонів.
  * Дані зчитуються з input.txt на старті й записуються туди при завершенні.
+ * Підтримується пошук об'єктів за кількома критеріями.
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -26,18 +27,21 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    createObject(scanner, phones);
+                    searchMenu(scanner, phones);
                     break;
                 case 2:
-                    printAll(phones);
+                    createObject(scanner, phones);
                     break;
                 case 3:
+                    printAll(phones);
+                    break;
+                case 4:
                     running = false;
                     PhoneFileStorage.save(phones, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 3.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 4.");
             }
         }
 
@@ -59,9 +63,91 @@ public class Main {
      */
     private static void printMenu() {
         System.out.println("\n=== МЕНЮ ===");
-        System.out.println("1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу (зі збереженням)");
+        System.out.println("1. Пошук об'єкта");
+        System.out.println("2. Створити новий об'єкт");
+        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("4. Завершити роботу (зі збереженням)");
+    }
+
+    /**
+     * Підменю пошуку: обирає критерій, виконує пошук і виводить результат.
+     * Пункт 0 повертає в головне меню. Колекція не змінюється.
+     *
+     * @param scanner джерело введення
+     * @param phones  список телефонів
+     */
+    private static void searchMenu(Scanner scanner, ArrayList<Phone> phones) {
+        System.out.println("\n--- Пошук об'єкта ---");
+        System.out.println("1. За брендом");
+        System.out.println("2. За діапазоном ціни");
+        System.out.println("3. За мінімальним обсягом пам'яті");
+        System.out.println("4. За типом об'єкта");
+        System.out.println("0. Назад у головне меню");
+
+        int criterion = readInt(scanner, "Оберіть критерій: ");
+        ArrayList<Phone> found;
+
+        switch (criterion) {
+            case 0:
+                System.out.println("Повернення в головне меню.");
+                return;
+            case 1:
+                found = findByBrand(phones, readNonEmpty(scanner, "Бренд: "));
+                break;
+            case 2:
+                found = searchByPrice(scanner, phones);
+                break;
+            case 3:
+                found = findByMinMemory(phones, readInt(scanner, "Мінімальна пам'ять (ГБ): "));
+                break;
+            case 4:
+                found = searchByType(scanner, phones);
+                break;
+            default:
+                System.out.println("Помилка: оберіть пункт від 0 до 4.");
+                return;
+        }
+        printSearchResult(found);
+    }
+
+    /**
+     * Зчитує діапазон ціни й виконує пошук.
+     *
+     * @param scanner джерело введення
+     * @param phones  список телефонів
+     * @return знайдені телефони
+     */
+    private static ArrayList<Phone> searchByPrice(Scanner scanner, ArrayList<Phone> phones) {
+        double min = readDouble(scanner, "Ціна від: ");
+        double max = readDouble(scanner, "Ціна до: ");
+        if (min > max) {
+            System.out.println("Межі переставлено: нижня не може бути більшою за верхню.");
+            double tmp = min;
+            min = max;
+            max = tmp;
+        }
+        return findByPriceRange(phones, min, max);
+    }
+
+    /**
+     * Дає обрати тип об'єкта зі списку й виконує пошук.
+     *
+     * @param scanner джерело введення
+     * @param phones  список телефонів
+     * @return знайдені телефони
+     */
+    private static ArrayList<Phone> searchByType(Scanner scanner, ArrayList<Phone> phones) {
+        String[] types = {"Phone", "SmartPhone", "KeypadPhone", "Tablet", "GamingPhone"};
+        for (int i = 0; i < types.length; i++) {
+            System.out.println((i + 1) + ". " + types[i]);
+        }
+        while (true) {
+            int number = readInt(scanner, "Номер типу: ");
+            if (number >= 1 && number <= types.length) {
+                return findByType(phones, types[number - 1]);
+            }
+            System.out.println("Помилка: оберіть номер від 1 до " + types.length + ".");
+        }
     }
 
     /**
