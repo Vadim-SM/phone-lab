@@ -1,9 +1,11 @@
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
  * Драйвер програми: консольне меню для роботи з магазином телефонів.
  * Товари зчитуються з input.txt на старті й записуються туди при завершенні.
+ * Нові товари додатково зберігаються в базі даних (JDBC).
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -11,11 +13,12 @@ public class Main {
     /**
      * Точка входу в програму.
      *
-     * @param args аргументи командного рядка (не використовуються)
+     * @param args args[0] - шлях до конфігураційного файлу БД
      */
     public static void main(String[] args) {
         printHeader();
         Scanner scanner = new Scanner(System.in);
+        DatabaseManager db = connectToDatabase(args);
         Store store = new Store("Phone Shop");
         PhoneFileStorage.load(store, FILE_NAME);
         System.out.println("Завантажено позицій: " + store.size());
@@ -30,7 +33,7 @@ public class Main {
                     searchMenu(scanner, store);
                     break;
                 case 2:
-                    createObject(scanner, store);
+                    createObject(scanner, store, db);
                     break;
                 case 3:
                     System.out.println("\n" + store);
@@ -49,11 +52,38 @@ public class Main {
     }
 
     /**
+     * Створює менеджер БД за шляхом з аргументів. Якщо аргумент не передано
+     * або підключення неможливе, повертає null (програма працює без БД).
+     *
+     * @param args аргументи командного рядка
+     * @return менеджер БД або null
+     */
+    private static DatabaseManager connectToDatabase(String[] args) {
+        if (args.length < 1) {
+            System.out.println("Шлях до конфігурації БД не передано: працюємо без БД.");
+            return null;
+        }
+        try {
+            DatabaseManager db = new DatabaseManager(args[0]);
+            if (db.testConnection()) {
+                System.out.println("Підключення до БД успішне.");
+                return db;
+            }
+            System.out.println("Працюємо без БД.");
+        } catch (IOException e) {
+            System.out.println("Конфігурацію не прочитано: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка конфігурації: " + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * Виводить інформаційну шапку програми.
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №11");
+        System.out.println(" Практична робота №12");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -141,13 +171,14 @@ public class Main {
     }
 
     /**
-     * Дає обрати тип товару, вводить дані й додає в магазин через addNewPhone.
-     * Пункт 0 повертає в головне меню.
+     * Дає обрати тип товару, вводить дані, додає в магазин через addNewPhone
+     * і зберігає запис у БД (якщо підключення є). Пункт 0 повертає в меню.
      *
      * @param scanner джерело введення
      * @param store   магазин
+     * @param db      менеджер БД або null
      */
-    private static void createObject(Scanner scanner, Store store) {
+    private static void createObject(Scanner scanner, Store store, DatabaseManager db) {
         System.out.println("\n--- Тип товару ---");
         System.out.println("1. Phone");
         System.out.println("2. SmartPhone");
@@ -179,6 +210,9 @@ public class Main {
             int quantity = readInt(scanner, "Кількість: ");
             store.addNewPhone(phone, quantity);
             System.out.println("Товар додано.");
+            if (db != null && db.insertPhone(phone, quantity)) {
+                System.out.println("Запис збережено в БД.");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Товар не додано.");
