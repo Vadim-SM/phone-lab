@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Scanner;
 
 /**
@@ -35,6 +36,9 @@ public class Main {
                 case 3:
                     System.out.println("\n" + store);
                     break;
+                case 4:
+                    printSorted(store);
+                    break;
                 case 5:
                     running = false;
                     PhoneFileStorage.save(store, FILE_NAME);
@@ -68,6 +72,28 @@ public class Main {
         System.out.println("3. Вивести всі товари");
         System.out.println("4. Вивести відсортовану інформацію про всі товари");
         System.out.println("5. Завершити роботу (зі збереженням)");
+    }
+
+    /**
+     * Виводить усі товари, відсортовані за Comparable (бренд, модель, ціна).
+     * Сортується копія списку, порядок у магазині не змінюється.
+     *
+     * @param store магазин
+     */
+    private static void printSorted(Store store) {
+        if (store.size() == 0) {
+            System.out.println("Список порожній.");
+            return;
+        }
+        ArrayList<Phone> sorted = new ArrayList<>();
+        for (int i = 0; i < store.size(); i++) {
+            sorted.add(store.getPhone(i));
+        }
+        Collections.sort(sorted);
+        System.out.println("\n=== Відсортований список ===");
+        for (int i = 0; i < sorted.size(); i++) {
+            System.out.println((i + 1) + ". " + sorted.get(i));
+        }
     }
 
     /**
@@ -324,4 +350,3 @@ public class Main {
         }
     }
 }
-    
