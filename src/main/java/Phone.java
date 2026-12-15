@@ -3,8 +3,9 @@ import java.util.Objects;
 /**
  * Абстрактний клас, що описує мобільний телефон.
  * Усі поля перевіряються на коректність у конструкторі та сетерах.
+ * Реалізує Comparable для сортування за брендом, моделлю та ціною.
  */
-public abstract class Phone {
+public abstract class Phone implements Comparable<Phone> {
     private String brand;
     private String model;
     private double price;
@@ -180,6 +181,27 @@ public abstract class Phone {
             throw new IllegalArgumentException("Рік має бути від 2000 до 2030");
         }
         this.year = year;
+    }
+
+    /**
+     * Порівнює телефони для сортування: за брендом (без урахування регістру),
+     * потім за моделлю, потім за ціною.
+     *
+     * @param other інший телефон
+     * @return від'ємне, нуль або додатне число
+     * @throws NullPointerException якщо other дорівнює null
+     */
+    @Override
+    public int compareTo(Phone other) {
+        int result = brand.compareToIgnoreCase(other.brand);
+        if (result != 0) {
+            return result;
+        }
+        result = model.compareToIgnoreCase(other.model);
+        if (result != 0) {
+            return result;
+        }
+        return Double.compare(price, other.price);
     }
 
     /**
