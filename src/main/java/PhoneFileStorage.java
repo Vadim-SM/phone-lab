@@ -16,7 +16,6 @@ public class PhoneFileStorage {
     /**
      * Зчитує товари з файлу й додає їх у магазин через addNewPhone.
      * Некоректні рядки пропускаються з повідомленням.
-     * Якщо файлу немає, магазин залишається порожнім.
      *
      * @param store    магазин, до якого додаються товари
      * @param fileName ім'я файлу
@@ -116,7 +115,7 @@ public class PhoneFileStorage {
             return "Tablet" + SEPARATOR + common + SEPARATOR + t.getScreenInches() + SEPARATOR
                     + t.isHasStylus();
         }
-        return "Phone" + SEPARATOR + common;
+        throw new IllegalArgumentException("невідомий тип об'єкта");
     }
 
     /**
@@ -128,7 +127,7 @@ public class PhoneFileStorage {
      */
     static Phone parseLine(String line) {
         String[] f = line.split(SEPARATOR, -1);
-        if (f.length < 7) {
+        if (f.length < 9) {
             throw new IllegalArgumentException("замало полів");
         }
         String type = f[0].trim();
@@ -145,8 +144,6 @@ public class PhoneFileStorage {
             int year = Integer.parseInt(f[6].trim());
 
             switch (type) {
-                case "Phone":
-                    return new Phone(brand, model, price, memory, color, year);
                 case "SmartPhone":
                     return new SmartPhone(brand, model, price, memory, color, year,
                             f[7], Integer.parseInt(f[8].trim()));
@@ -175,8 +172,6 @@ public class PhoneFileStorage {
      */
     private static int expectedFields(String type) {
         switch (type) {
-            case "Phone":
-                return 7;
             case "SmartPhone":
             case "KeypadPhone":
             case "Tablet":

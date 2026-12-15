@@ -1,10 +1,10 @@
 import java.util.Objects;
 
 /**
- * Клас, що описує мобільний телефон.
+ * Абстрактний клас, що описує мобільний телефон.
  * Усі поля перевіряються на коректність у конструкторі та сетерах.
  */
-public class Phone {
+public abstract class Phone {
     private String brand;
     private String model;
     private double price;
@@ -23,7 +23,7 @@ public class Phone {
      * @param year     рік випуску (від 2000 до 2030)
      * @throws IllegalArgumentException якщо будь-який параметр некоректний
      */
-    public Phone(String brand, String model, double price, int memoryGb, Color color, int year) {
+    protected Phone(String brand, String model, double price, int memoryGb, Color color, int year) {
         setBrand(brand);
         setModel(model);
         setPrice(price);
@@ -33,12 +33,12 @@ public class Phone {
     }
 
     /**
-     * Конструктор копіювання: створює новий телефон з тими самими даними.
+     * Конструктор копіювання для нащадків.
      *
-     * @param other телефон, який копіюється
+     * @param other телефон, дані якого копіюються
      * @throws IllegalArgumentException якщо other дорівнює null
      */
-    public Phone(Phone other) {
+    protected Phone(Phone other) {
         if (other == null) {
             throw new IllegalArgumentException("Телефон для копіювання не може бути null");
         }
@@ -115,7 +115,7 @@ public class Phone {
         }
         this.price = price;
     }
-
+    
     /**
      * Повертає обсяг пам'яті.
      *
@@ -189,7 +189,7 @@ public class Phone {
      */
     @Override
     public String toString() {
-        return "Phone{brand='" + brand + "', model='" + model
+        return getClass().getSimpleName() + "{brand='" + brand + "', model='" + model
                 + "', price=" + price + ", memoryGb=" + memoryGb
                 + ", color=" + color + ", year=" + year + "}";
     }

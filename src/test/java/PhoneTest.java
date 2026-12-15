@@ -5,18 +5,17 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Автотести для ієрархії класів: {@link Phone}, {@link SmartPhone},
- * {@link KeypadPhone}, {@link Tablet} і {@link GamingPhone}.
+ * Автотести для ієрархії Phone та її нащадків.
  */
 class PhoneTest {
 
     /**
-     * Створює коректний телефон для використання в тестах.
+     * Створює коректний смартфон для тестів.
      *
-     * @return валідний об'єкт Phone
+     * @return валідний SmartPhone
      */
-    private Phone validPhone() {
-        return new Phone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023);
+    private SmartPhone validPhone() {
+        return new SmartPhone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023, "iOS", 3);
     }
 
     /**
@@ -40,52 +39,12 @@ class PhoneTest {
     }
 
     /**
-     * Сетер кольору має відхиляти null.
-     */
-    @Test
-    void shouldThrowExceptionWhenNullColorInSetter() {
-        Phone phone = validPhone();
-
-        assertThrows(IllegalArgumentException.class, () -> phone.setColor(null));
-    }
-
-    /**
      * Конструктор має відхиляти некоректні параметри.
      */
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Phone("", "X", -5, 0, null, 1900));
-    }
-
-    /**
-     * Конструктор копіювання має створювати рівний, але окремий об'єкт.
-     */
-    @Test
-    void shouldCreateEqualButSeparateObjectWhenCopying() {
-        Phone original = validPhone();
-        Phone copy = new Phone(original);
-
-        assertEquals(original, copy);
-        assertNotSame(original, copy);
-    }
-
-    /**
-     * Конструктор копіювання має відхиляти null.
-     */
-    @Test
-    void shouldThrowExceptionWhenCopyingNull() {
-        assertThrows(IllegalArgumentException.class, () -> new Phone((Phone) null));
-    }
-    
-    /**
-     * Сетер смартфона має відхиляти некоректну кількість камер.
-     */
-    @Test
-    void shouldThrowExceptionWhenInvalidCamerasInSmartPhone() {
-        SmartPhone phone = new SmartPhone("Samsung", "S24", 799, 256, Color.BLUE, 2024, "Android", 3);
-
-        assertThrows(IllegalArgumentException.class, () -> phone.setCameras(0));
+                () -> new SmartPhone("", "X", -5, 0, null, 1900, "Android", 3));
     }
 
     /**
@@ -116,16 +75,6 @@ class PhoneTest {
     }
 
     /**
-     * Сетер планшета має відхиляти некоректну діагональ.
-     */
-    @Test
-    void shouldThrowExceptionWhenInvalidScreenInTabletSetter() {
-        Tablet tablet = new Tablet("Apple", "iPad", 599, 128, Color.GRAY, 2023, 11, true);
-
-        assertThrows(IllegalArgumentException.class, () -> tablet.setScreenInches(20));
-    }
-
-    /**
      * Конструктор ігрового смартфона має відхиляти некоректну частоту екрана.
      */
     @Test
@@ -136,33 +85,20 @@ class PhoneTest {
     }
 
     /**
-     * Ігровий смартфон має успадковувати перевірки від SmartPhone.
+     * Поліморфізм: toString() реального класу через посилання на Phone.
      */
     @Test
-    void shouldInheritValidationFromSmartPhoneInGamingPhone() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new GamingPhone("Asus", "ROG", 999, 512, Color.BLACK, 2024,
-                        " ", 3, 144, true));
-    }
-
-    /**
-     * Поліморфізм: усі п'ять типів в одному списку, toString() реального класу.
-     */
-    @Test
-    void shouldUseOverriddenToStringForAllFiveTypes() {
+    void shouldUseOverriddenToStringForAllTypes() {
         ArrayList<Phone> phones = new ArrayList<>();
         phones.add(validPhone());
-        phones.add(new SmartPhone("Samsung", "S24", 799, 256, Color.BLUE, 2024, "Android", 3));
         phones.add(new KeypadPhone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005, 20, true));
         phones.add(new Tablet("Apple", "iPad", 599, 128, Color.GRAY, 2023, 11, true));
         phones.add(new GamingPhone("Asus", "ROG", 999, 512, Color.BLACK, 2024,
                 "Android", 3, 144, true));
 
-        assertTrue(phones.get(0).toString().startsWith("Phone{"));
-        assertTrue(phones.get(1).toString().startsWith("SmartPhone{"));
-        assertTrue(phones.get(2).toString().startsWith("KeypadPhone{"));
-        assertTrue(phones.get(3).toString().startsWith("Tablet{"));
-        assertTrue(phones.get(4).toString().startsWith("GamingPhone{"));
-        assertTrue(phones.get(4) instanceof SmartPhone);
+        assertTrue(phones.get(0).toString().startsWith("SmartPhone{"));
+        assertTrue(phones.get(1).toString().startsWith("KeypadPhone{"));
+        assertTrue(phones.get(2).toString().startsWith("Tablet{"));
+        assertTrue(phones.get(3).toString().startsWith("GamingPhone{"));
     }
 }

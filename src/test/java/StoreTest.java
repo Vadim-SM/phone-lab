@@ -10,12 +10,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class StoreTest {
 
     /**
-     * Створює коректний телефон для тестів.
+     * Створює коректний смартфон для тестів.
      *
-     * @return валідний Phone
+     * @return валідний SmartPhone
      */
     private Phone phone() {
-        return new Phone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023);
+        return new SmartPhone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023, "iOS", 3);
     }
 
     /**
@@ -71,7 +71,7 @@ class StoreTest {
     void shouldFindByBrandIgnoringCase() {
         Store store = new Store("Shop");
         store.addNewPhone(phone(), 1);
-        store.addNewPhone(new Phone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005), 2);
+        store.addNewPhone(new KeypadPhone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005, 20, true), 2);
 
         ArrayList<Integer> found = store.findByBrand("apple");
 
@@ -87,7 +87,7 @@ class StoreTest {
     void shouldFindByPriceAndMemory() {
         Store store = new Store("Shop");
         store.addNewPhone(phone(), 1);
-        store.addNewPhone(new Phone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005), 2);
+        store.addNewPhone(new KeypadPhone("Nokia", "3310", 59.9, 1, Color.GRAY, 2005, 20, true), 2);
 
         assertEquals(1, store.findByPriceRange(500, 1000).size());
         assertEquals(1, store.findByMinMemory(128).size());

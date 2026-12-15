@@ -9,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class PhoneFileStorageTest {
 
     /**
-     * Перевіряє, що Phone після запису в рядок і читання лишається рівним.
+     * SmartPhone після запису в рядок і читання лишається рівним.
      */
     @Test
-    void shouldRestorePhoneFromLine() {
-        Phone original = new Phone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023);
+    void shouldRestoreSmartPhoneFromLine() {
+        Phone original = new SmartPhone("Apple", "iPhone 15", 899.99, 128, Color.BLACK, 2023, "iOS", 3);
 
         Phone restored = PhoneFileStorage.parseLine(PhoneFileStorage.toLine(original));
 
@@ -21,7 +21,7 @@ class PhoneFileStorageTest {
     }
 
     /**
-     * Перевіряє, що GamingPhone відновлюється як GamingPhone з усіма полями.
+     * GamingPhone відновлюється як GamingPhone з усіма полями.
      */
     @Test
     void shouldRestoreGamingPhoneWithItsType() {
@@ -35,7 +35,7 @@ class PhoneFileStorageTest {
     }
 
     /**
-     * Перевіряє відновлення Tablet і KeypadPhone.
+     * Відновлення Tablet і KeypadPhone.
      */
     @Test
     void shouldRestoreTabletAndKeypadPhone() {
@@ -49,38 +49,38 @@ class PhoneFileStorageTest {
     }
 
     /**
-     * Невідомий тип у рядку має давати виняток.
+     * Невідомий тип у рядку дає виняток.
      */
     @Test
     void shouldThrowExceptionWhenUnknownType() {
         assertThrows(IllegalArgumentException.class,
-                () -> PhoneFileStorage.parseLine("Radio;A;B;1.0;1;BLACK;2020"));
+                () -> PhoneFileStorage.parseLine("Radio;A;B;1.0;1;BLACK;2020;x;1"));
     }
 
     /**
-     * Нечислове значення ціни має давати виняток.
+     * Нечислове значення ціни дає виняток.
      */
     @Test
     void shouldThrowExceptionWhenPriceIsNotNumber() {
         assertThrows(IllegalArgumentException.class,
-                () -> PhoneFileStorage.parseLine("Phone;A;B;abc;1;BLACK;2020"));
+                () -> PhoneFileStorage.parseLine("SmartPhone;A;B;abc;1;BLACK;2020;x;1"));
     }
 
     /**
-     * Некоректні значення (рік поза межами) мають давати виняток.
+     * Рік поза межами дає виняток.
      */
     @Test
     void shouldThrowExceptionWhenYearIsInvalid() {
         assertThrows(IllegalArgumentException.class,
-                () -> PhoneFileStorage.parseLine("Phone;A;B;10.0;1;BLACK;1990"));
+                () -> PhoneFileStorage.parseLine("SmartPhone;A;B;10.0;1;BLACK;1990;x;1"));
     }
 
     /**
-     * Невідомий колір має давати виняток.
+     * Невідомий колір дає виняток.
      */
     @Test
     void shouldThrowExceptionWhenColorIsUnknown() {
         assertThrows(IllegalArgumentException.class,
-                () -> PhoneFileStorage.parseLine("Phone;A;B;10.0;1;PINK;2020"));
+                () -> PhoneFileStorage.parseLine("SmartPhone;A;B;10.0;1;PINK;2020;x;1"));
     }
 }

@@ -35,13 +35,13 @@ public class Main {
                 case 3:
                     System.out.println("\n" + store);
                     break;
-                case 4:
+                case 5:
                     running = false;
                     PhoneFileStorage.save(store, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 4.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 5.");
             }
         }
 
@@ -53,7 +53,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №11");
+        System.out.println(" Практична робота №13");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -66,7 +66,8 @@ public class Main {
         System.out.println("1. Пошук товару");
         System.out.println("2. Додати товар");
         System.out.println("3. Вивести всі товари");
-        System.out.println("4. Завершити роботу (зі збереженням)");
+        System.out.println("4. Вивести відсортовану інформацію про всі товари");
+        System.out.println("5. Завершити роботу (зі збереженням)");
     }
 
     /**
@@ -149,11 +150,10 @@ public class Main {
      */
     private static void createObject(Scanner scanner, Store store) {
         System.out.println("\n--- Тип товару ---");
-        System.out.println("1. Phone");
-        System.out.println("2. SmartPhone");
-        System.out.println("3. KeypadPhone");
-        System.out.println("4. Tablet");
-        System.out.println("5. GamingPhone");
+        System.out.println("1. SmartPhone");
+        System.out.println("2. KeypadPhone");
+        System.out.println("3. Tablet");
+        System.out.println("4. GamingPhone");
         System.out.println("0. Назад у головне меню");
 
         int type = readInt(scanner, "Оберіть тип: ");
@@ -161,8 +161,8 @@ public class Main {
             System.out.println("Повернення в головне меню.");
             return;
         }
-        if (type < 1 || type > 5) {
-            System.out.println("Помилка: оберіть пункт від 0 до 5.");
+        if (type < 1 || type > 4) {
+            System.out.println("Помилка: оберіть пункт від 0 до 4.");
             return;
         }
 
@@ -189,7 +189,7 @@ public class Main {
      * Зчитує додаткові поля обраного типу й створює об'єкт.
      *
      * @param scanner джерело введення
-     * @param type    номер типу (1-5)
+     * @param type    номер типу (1-4)
      * @param brand   бренд
      * @param model   модель
      * @param price   ціна
@@ -203,21 +203,16 @@ public class Main {
                                     double price, int memory, Color color, int year) {
         switch (type) {
             case 2: {
-                String os = readNonEmpty(scanner, "Операційна система: ");
-                int cameras = readInt(scanner, "Кількість камер (1-10): ");
-                return new SmartPhone(brand, model, price, memory, color, year, os, cameras);
-            }
-            case 3: {
                 int buttons = readInt(scanner, "Кількість кнопок (10-60): ");
                 boolean radio = readYesNo(scanner, "Є FM-радіо (так/ні): ");
                 return new KeypadPhone(brand, model, price, memory, color, year, buttons, radio);
             }
-            case 4: {
+            case 3: {
                 double inches = readDouble(scanner, "Діагональ, дюймів (7-15): ");
                 boolean stylus = readYesNo(scanner, "Підтримка стилуса (так/ні): ");
                 return new Tablet(brand, model, price, memory, color, year, inches, stylus);
             }
-            case 5: {
+            case 4: {
                 String os = readNonEmpty(scanner, "Операційна система: ");
                 int cameras = readInt(scanner, "Кількість камер (1-10): ");
                 int hz = readInt(scanner, "Частота екрана, Гц (60-240): ");
@@ -225,8 +220,11 @@ public class Main {
                 return new GamingPhone(brand, model, price, memory, color, year,
                         os, cameras, hz, cooler);
             }
-            default:
-                return new Phone(brand, model, price, memory, color, year);
+            default: {
+                String os = readNonEmpty(scanner, "Операційна система: ");
+                int cameras = readInt(scanner, "Кількість камер (1-10): ");
+                return new SmartPhone(brand, model, price, memory, color, year, os, cameras);
+            }
         }
     }
 
@@ -326,3 +324,4 @@ public class Main {
         }
     }
 }
+    
