@@ -103,6 +103,33 @@ public class Store {
     }
 
     /**
+     * Видаляє позицію (телефон і його кількість) за індексом.
+     *
+     * @param index індекс від 0
+     * @throws IllegalArgumentException якщо індекс некоректний
+     */
+    public void removePosition(int index) {
+        checkIndex(index);
+        phones.remove(index);
+        quantities.remove(index);
+    }
+
+    /**
+     * Змінює кількість одиниць товару за індексом.
+     *
+     * @param index    індекс від 0
+     * @param quantity нова кількість (більша за 0)
+     * @throws IllegalArgumentException якщо індекс чи кількість некоректні
+     */
+    public void setQuantity(int index, int quantity) {
+        checkIndex(index);
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Кількість має бути більшою за 0");
+        }
+        quantities.set(index, quantity);
+    }
+    
+    /**
      * Шукає телефони за брендом без урахування регістру.
      * Колекція не змінюється.
      *

@@ -41,12 +41,18 @@ public class Main {
                     sortMenu(scanner, store);
                     break;
                 case 5:
+                    deleteItem(scanner, store);
+                    break;
+                case 6:
+                    editItem(scanner, store);
+                    break;
+                case 7:
                     running = false;
                     PhoneFileStorage.save(store, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 5.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 7.");
             }
         }
 
@@ -58,7 +64,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №14");
+        System.out.println(" Лабораторна робота №15");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -72,12 +78,68 @@ public class Main {
         System.out.println("2. Додати товар");
         System.out.println("3. Вивести всі товари");
         System.out.println("4. Вивести відсортовану інформацію про всі товари");
-        System.out.println("5. Завершити роботу (зі збереженням)");
+        System.out.println("5. Видалити товар");
+        System.out.println("6. Редагувати товар (ціна, кількість)");
+        System.out.println("7. Завершити роботу (зі збереженням)");
+    }
+
+    /**
+     * Видаляє позицію за номером.
+     *
+     * @param scanner джерело введення
+     * @param store   магазин
+     */
+    private static void deleteItem(Scanner scanner, Store store) {
+        if (store.size() == 0) {
+            System.out.println("Список порожній.");
+            return;
+        }
+        System.out.println("\n" + store);
+        int number = readInt(scanner, "Номер позиції для видалення (0 - назад): ");
+        if (number == 0) {
+            System.out.println("Повернення в головне меню.");
+            return;
+        }
+        try {
+            store.removePosition(number - 1);
+            System.out.println("Позицію видалено.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Редагує ціну та кількість позиції за номером.
+     *
+     * @param scanner джерело введення
+     * @param store   магазин
+     */
+    private static void editItem(Scanner scanner, Store store) {
+        if (store.size() == 0) {
+            System.out.println("Список порожній.");
+            return;
+        }
+        System.out.println("\n" + store);
+        int number = readInt(scanner, "Номер позиції для редагування (0 - назад): ");
+        if (number == 0) {
+            System.out.println("Повернення в головне меню.");
+            return;
+        }
+        try {
+            Phone phone = store.getPhone(number - 1);
+            double price = readDouble(scanner, "Нова ціна: ");
+            int quantity = readInt(scanner, "Нова кількість: ");
+            phone.setPrice(price);
+            store.setQuantity(number - 1, quantity);
+            System.out.println("Позицію оновлено.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
     }
 
     /**
      * Підменю вибору критерію сортування. Пункт 0 повертає в головне меню.
-     * Для кожного критерію створюється анонімний клас, що реалізує Comparator.
+     * Для кожного критерію використовується лямбда-вираз, що реалізує Comparator.
      *
      * @param scanner джерело введення
      * @param store   магазин
@@ -101,39 +163,21 @@ public class Main {
                 System.out.println("Повернення в головне меню.");
                 return;
             case 1:
-                cmp = new Comparator<Phone>() {
-                    @Override
-                    public int compare(Phone o1, Phone o2) {
-                        int result = Double.compare(o1.getPrice(), o2.getPrice());
-                        if (result != 0) {
-                            return result;
-                        }
-                        return o1.compareTo(o2);
-                    }
+                cmp = (o1, o2) -> {
+                    int result = Double.compare(o1.getPrice(), o2.getPrice());
+                    return result != 0 ? result : o1.compareTo(o2);
                 };
                 break;
             case 2:
-                cmp = new Comparator<Phone>() {
-                    @Override
-                    public int compare(Phone o1, Phone o2) {
-                        int result = Integer.compare(o2.getMemoryGb(), o1.getMemoryGb());
-                        if (result != 0) {
-                            return result;
-                        }
-                        return o1.compareTo(o2);
-                    }
+                cmp = (o1, o2) -> {
+                    int result = Integer.compare(o2.getMemoryGb(), o1.getMemoryGb());
+                    return result != 0 ? result : o1.compareTo(o2);
                 };
                 break;
             case 3:
-                cmp = new Comparator<Phone>() {
-                    @Override
-                    public int compare(Phone o1, Phone o2) {
-                        int result = Integer.compare(o2.getYear(), o1.getYear());
-                        if (result != 0) {
-                            return result;
-                        }
-                        return Double.compare(o1.getPrice(), o2.getPrice());
-                    }
+                cmp = (o1, o2) -> {
+                    int result = Integer.compare(o2.getYear(), o1.getYear());
+                    return result != 0 ? result : Double.compare(o1.getPrice(), o2.getPrice());
                 };
                 break;
             default:
