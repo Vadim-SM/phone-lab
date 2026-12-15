@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
@@ -37,7 +38,7 @@ public class Main {
                     System.out.println("\n" + store);
                     break;
                 case 4:
-                    printSorted(store);
+                    sortMenu(scanner, store);
                     break;
                 case 5:
                     running = false;
@@ -57,7 +58,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Практична робота №13");
+        System.out.println(" Практична робота №14");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -75,24 +76,88 @@ public class Main {
     }
 
     /**
-     * Виводить усі товари, відсортовані за Comparable (бренд, модель, ціна).
-     * Сортується копія списку, порядок у магазині не змінюється.
+     * Підменю вибору критерію сортування. Пункт 0 повертає в головне меню.
+     * Для кожного критерію створюється анонімний клас, що реалізує Comparator.
      *
-     * @param store магазин
+     * @param scanner джерело введення
+     * @param store   магазин
      */
-    private static void printSorted(Store store) {
+    private static void sortMenu(Scanner scanner, Store store) {
         if (store.size() == 0) {
             System.out.println("Список порожній.");
             return;
         }
+        System.out.println("\nОберіть критерій сортування:");
+        System.out.println("1. За ціною (за зростанням)");
+        System.out.println("2. За обсягом пам'яті (за спаданням)");
+        System.out.println("3. За роком випуску (від новіших)");
+        System.out.println("0. Повернутися в головне меню");
+
+        int criterion = readInt(scanner, "Ваш вибір: ");
+        Comparator<Phone> cmp;
+
+        switch (criterion) {
+            case 0:
+                System.out.println("Повернення в головне меню.");
+                return;
+            case 1:
+                cmp = new Comparator<Phone>() {
+                    @Override
+                    public int compare(Phone o1, Phone o2) {
+                        int result = Double.compare(o1.getPrice(), o2.getPrice());
+                        if (result != 0) {
+                            return result;
+                        }
+                        return o1.compareTo(o2);
+                    }
+                };
+                break;
+            case 2:
+                cmp = new Comparator<Phone>() {
+                    @Override
+                    public int compare(Phone o1, Phone o2) {
+                        int result = Integer.compare(o2.getMemoryGb(), o1.getMemoryGb());
+                        if (result != 0) {
+                            return result;
+                        }
+                        return o1.compareTo(o2);
+                    }
+                };
+                break;
+            case 3:
+                cmp = new Comparator<Phone>() {
+                    @Override
+                    public int compare(Phone o1, Phone o2) {
+                        int result = Integer.compare(o2.getYear(), o1.getYear());
+                        if (result != 0) {
+                            return result;
+                        }
+                        return Double.compare(o1.getPrice(), o2.getPrice());
+                    }
+                };
+                break;
+            default:
+                System.out.println("Помилка: оберіть пункт від 0 до 3.");
+                return;
+        }
+
         ArrayList<Phone> sorted = new ArrayList<>();
         for (int i = 0; i < store.size(); i++) {
             sorted.add(store.getPhone(i));
         }
-        Collections.sort(sorted);
+        Collections.sort(sorted, cmp);
+        printList(sorted);
+    }
+
+    /**
+     * Виводить список телефонів.
+     *
+     * @param phones список телефонів
+     */
+    private static void printList(ArrayList<Phone> phones) {
         System.out.println("\n=== Відсортований список ===");
-        for (int i = 0; i < sorted.size(); i++) {
-            System.out.println((i + 1) + ". " + sorted.get(i));
+        for (int i = 0; i < phones.size(); i++) {
+            System.out.println((i + 1) + ". " + phones.get(i));
         }
     }
 
@@ -166,7 +231,7 @@ public class Main {
             System.out.println((i + 1) + ". " + store.describe(found.get(i)));
         }
     }
-
+    
     /**
      * Дає обрати тип товару, вводить дані й додає в магазин через addNewPhone.
      * Пункт 0 повертає в головне меню.
@@ -210,7 +275,7 @@ public class Main {
             System.out.println("Товар не додано.");
         }
     }
-    
+
     /**
      * Зчитує додаткові поля обраного типу й створює об'єкт.
      *
