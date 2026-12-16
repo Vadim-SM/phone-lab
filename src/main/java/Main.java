@@ -6,6 +6,7 @@ import java.util.Scanner;
 /**
  * Драйвер програми: консольне меню для роботи з магазином телефонів.
  * Товари зчитуються з input.txt на старті й записуються туди при завершенні.
+ * Зміни колекції виконуються лише через методи класу Store.
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -29,22 +30,22 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    searchMenu(scanner, store);
-                    break;
-                case 2:
                     createObject(scanner, store);
                     break;
-                case 3:
+                case 2:
                     System.out.println("\n" + store);
                     break;
-                case 4:
-                    sortMenu(scanner, store);
+                case 3:
+                    modifyItem(scanner, store);
                     break;
-                case 5:
+                case 4:
                     deleteItem(scanner, store);
                     break;
+                case 5:
+                    searchMenu(scanner, store);
+                    break;
                 case 6:
-                    editItem(scanner, store);
+                    sortMenu(scanner, store);
                     break;
                 case 7:
                     running = false;
@@ -64,7 +65,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Лабораторна робота №15");
+        System.out.println(" Лабораторна робота №17");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -74,17 +75,151 @@ public class Main {
      */
     private static void printMenu() {
         System.out.println("\n=== МЕНЮ ===");
-        System.out.println("1. Пошук товару");
-        System.out.println("2. Додати товар");
-        System.out.println("3. Вивести всі товари");
-        System.out.println("4. Вивести відсортовану інформацію про всі товари");
-        System.out.println("5. Видалити товар");
-        System.out.println("6. Редагувати товар (ціна, кількість)");
+        System.out.println("1. Додати товар");
+        System.out.println("2. Вивести всі товари");
+        System.out.println("3. Модифікувати товар");
+        System.out.println("4. Видалити товар");
+        System.out.println("5. Пошук товару");
+        System.out.println("6. Вивести відсортовану інформацію про всі товари");
         System.out.println("7. Завершити роботу (зі збереженням)");
     }
 
     /**
-     * Видаляє позицію за номером.
+     * Модифікує товар: обирає позицію й атрибут, вводить нове значення
+     * та виконує store.update(...) або зміну кількості.
+     *
+     * @param scanner джерело введення
+     * @param store   магазин
+     */
+    private static void modifyItem(Scanner scanner, Store store) {
+        if (store.size() == 0) {
+            System.out.println("Список порожній.");
+            return;
+        }
+        System.out.println("\n" + store);
+        int number = readInt(scanner, "Номер товару для модифікації (0 - назад): ");
+        if (number == 0) {
+            System.out.println("Повернення в головне меню.");
+            return;
+        }
+        if (number < 1 || number > store.size()) {
+            System.out.println("Помилка: такого товару немає.");
+            return;
+        }
+        int index = number - 1;
+        Phone existing = store.getPhone(index);
+
+        System.out.println("\nЩо змінити?");
+        System.out.println("1. Бренд");
+        System.out.println("2. Модель");
+        System.out.println("3. Ціна");
+        System.out.println("4. Пам'ять");
+        System.out.println("5. Рік випуску");
+        System.out.println("6. Кількість");
+        System.out.println("0. Назад у головне меню");
+        int attribute = readInt(scanner, "Оберіть атрибут: ");
+
+        String brand = existing.getBrand();
+        String model = existing.getModel();
+        double price = existing.getPrice();
+        int memory = existing.getMemoryGb();
+        int year = existing.getYear();
+
+        switch (attribute) {
+            case 0:
+                System.out.println("Повернення в головне меню.");
+                return;
+            case 1:
+                brand = readNonEmpty(scanner, "Новий бренд: ");
+                break;
+            case 2:
+                model = readNonEmpty(scanner, "Нова модель: ");
+                break;
+            case 3:
+                price = readDouble(scanner, "Нова ціна: ");
+                break;
+            case 4:
+                memory = readInt(scanner, "Нова пам'ять (ГБ): ");
+                break;
+            case 5:
+                year = readInt(scanner, "Новий рік (2000-2030): ");
+                break;
+            case 6:
+                changeQuantity(scanner, store, index);
+                return;
+            default:
+                System.out.println("Помилка: оберіть пункт від 0 до 6.");
+                return;
+        }
+
+        try {
+            Phone updated = rebuild(existing, brand, model, price, memory, year);
+            if (store.update(existing, updated)) {
+                System.out.println("Товар модифіковано.");
+            } else {
+                System.out.println("Товар не знайдено.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+            System.out.println("Товар не змінено.");
+        }
+    }
+
+    /**
+     * Змінює кількість товару за індексом.
+     *
+     * @param scanner джерело введення
+     * @param store   магазин
+     * @param index   індекс позиції
+     */
+    private static void changeQuantity(Scanner scanner, Store store, int index) {
+        int quantity = readInt(scanner, "Нова кількість: ");
+        try {
+            store.setQuantity(index, quantity);
+            System.out.println("Кількість змінено.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Створює новий об'єкт того самого типу, що й existing, з новими
+     * спільними полями (колір і поля підкласу беруться з existing).
+     *
+     * @param existing наявний товар
+     * @param brand    бренд
+     * @param model    модель
+     * @param price    ціна
+     * @param memory   пам'ять
+     * @param year     рік
+     * @return новий об'єкт
+     * @throws IllegalArgumentException якщо дані некоректні
+     */
+    private static Phone rebuild(Phone existing, String brand, String model,
+                                 double price, int memory, int year) {
+        Color color = existing.getColor();
+        if (existing instanceof GamingPhone) {
+            GamingPhone g = (GamingPhone) existing;
+            return new GamingPhone(brand, model, price, memory, color, year,
+                    g.getOs(), g.getCameras(), g.getRefreshRateHz(), g.isHasCooler());
+        }
+        if (existing instanceof SmartPhone) {
+            SmartPhone s = (SmartPhone) existing;
+            return new SmartPhone(brand, model, price, memory, color, year,
+                    s.getOs(), s.getCameras());
+        }
+        if (existing instanceof KeypadPhone) {
+            KeypadPhone k = (KeypadPhone) existing;
+            return new KeypadPhone(brand, model, price, memory, color, year,
+                    k.getButtons(), k.isHasRadio());
+        }
+        Tablet t = (Tablet) existing;
+        return new Tablet(brand, model, price, memory, color, year,
+                t.getScreenInches(), t.isHasStylus());
+    }
+
+    /**
+     * Видаляє товар за номером після підтвердження через store.delete(...).
      *
      * @param scanner джерело введення
      * @param store   магазин
@@ -95,51 +230,30 @@ public class Main {
             return;
         }
         System.out.println("\n" + store);
-        int number = readInt(scanner, "Номер позиції для видалення (0 - назад): ");
+        int number = readInt(scanner, "Номер товару для видалення (0 - назад): ");
         if (number == 0) {
             System.out.println("Повернення в головне меню.");
             return;
         }
-        try {
-            store.removePosition(number - 1);
-            System.out.println("Позицію видалено.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Редагує ціну та кількість позиції за номером.
-     *
-     * @param scanner джерело введення
-     * @param store   магазин
-     */
-    private static void editItem(Scanner scanner, Store store) {
-        if (store.size() == 0) {
-            System.out.println("Список порожній.");
+        if (number < 1 || number > store.size()) {
+            System.out.println("Помилка: такого товару немає.");
             return;
         }
-        System.out.println("\n" + store);
-        int number = readInt(scanner, "Номер позиції для редагування (0 - назад): ");
-        if (number == 0) {
-            System.out.println("Повернення в головне меню.");
+        Phone existing = store.getPhone(number - 1);
+        if (!readYesNo(scanner, "Видалити \"" + existing.getBrand() + " "
+                + existing.getModel() + "\"? (так/ні): ")) {
+            System.out.println("Видалення скасовано.");
             return;
         }
-        try {
-            Phone phone = store.getPhone(number - 1);
-            double price = readDouble(scanner, "Нова ціна: ");
-            int quantity = readInt(scanner, "Нова кількість: ");
-            phone.setPrice(price);
-            store.setQuantity(number - 1, quantity);
-            System.out.println("Позицію оновлено.");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
+        if (store.delete(existing)) {
+            System.out.println("Товар видалено.");
+        } else {
+            System.out.println("Товар не знайдено.");
         }
     }
-
+    
     /**
      * Підменю вибору критерію сортування. Пункт 0 повертає в головне меню.
-     * Для кожного критерію використовується лямбда-вираз, що реалізує Comparator.
      *
      * @param scanner джерело введення
      * @param store   магазин
@@ -190,18 +304,9 @@ public class Main {
             sorted.add(store.getPhone(i));
         }
         Collections.sort(sorted, cmp);
-        printList(sorted);
-    }
-
-    /**
-     * Виводить список телефонів.
-     *
-     * @param phones список телефонів
-     */
-    private static void printList(ArrayList<Phone> phones) {
         System.out.println("\n=== Відсортований список ===");
-        for (int i = 0; i < phones.size(); i++) {
-            System.out.println((i + 1) + ". " + phones.get(i));
+        for (int i = 0; i < sorted.size(); i++) {
+            System.out.println((i + 1) + ". " + sorted.get(i));
         }
     }
 
@@ -275,7 +380,7 @@ public class Main {
             System.out.println((i + 1) + ". " + store.describe(found.get(i)));
         }
     }
-    
+
     /**
      * Дає обрати тип товару, вводить дані й додає в магазин через addNewPhone.
      * Пункт 0 повертає в головне меню.
