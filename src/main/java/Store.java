@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.UUID;
 
 /**
  * Магазин телефонів. Агрегує колекцію об'єктів {@link Phone}
@@ -128,6 +129,26 @@ public class Store {
         }
         quantities.set(index, quantity);
     }
+
+    /**
+     * Шукає позицію за UUID, заданим рядком. Колекція не змінюється.
+     *
+     * @param uuidText UUID у текстовому вигляді
+     * @return індекс знайденої позиції або -1, якщо не знайдено
+     * @throws IllegalArgumentException якщо рядок не є коректним UUID
+     */
+    public int findByUuid(String uuidText) {
+        if (uuidText == null) {
+            throw new IllegalArgumentException("UUID не задано");
+        }
+        UUID target = UUID.fromString(uuidText.trim());
+        for (int i = 0; i < phones.size(); i++) {
+            if (phones.get(i).getUuid().equals(target)) {
+                return i;
+            }
+        }
+        return -1;
+    }
     
     /**
      * Шукає телефони за брендом без урахування регістру.
@@ -192,7 +213,7 @@ public class Store {
     }
 
     /**
-     * Повертає текстове представлення магазину.
+     * Повертає текстове представлення магазину з UUID кожного товару.
      *
      * @return рядок з назвою та всіма позиціями
      */
@@ -201,7 +222,8 @@ public class Store {
         StringBuilder sb = new StringBuilder("Магазин \"" + name + "\" (позицій: "
                 + phones.size() + "):");
         for (int i = 0; i < phones.size(); i++) {
-            sb.append("\n").append(i + 1).append(". ").append(describe(i));
+            sb.append("\n").append(i + 1).append(". ").append(describe(i))
+                    .append("\n   UUID: ").append(phones.get(i).getUuid());
         }
         return sb.toString();
     }

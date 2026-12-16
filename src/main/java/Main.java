@@ -47,12 +47,15 @@ public class Main {
                     editItem(scanner, store);
                     break;
                 case 7:
+                    searchByUuid(scanner, store);
+                    break;
+                case 8:
                     running = false;
                     PhoneFileStorage.save(store, FILE_NAME);
                     System.out.println("Роботу завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт від 1 до 7.");
+                    System.out.println("Помилка: оберіть пункт від 1 до 8.");
             }
         }
 
@@ -64,7 +67,7 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================");
-        System.out.println(" Лабораторна робота №15");
+        System.out.println(" Лабораторна робота №16");
         System.out.println(" Магазин телефонів (варіант 3)");
         System.out.println("==============================");
     }
@@ -80,7 +83,30 @@ public class Main {
         System.out.println("4. Вивести відсортовану інформацію про всі товари");
         System.out.println("5. Видалити товар");
         System.out.println("6. Редагувати товар (ціна, кількість)");
-        System.out.println("7. Завершити роботу (зі збереженням)");
+        System.out.println("7. Знайти товар за UUID");
+        System.out.println("8. Завершити роботу (зі збереженням)");
+    }
+
+    /**
+     * Шукає товар за UUID. Некоректний формат обробляється повідомленням.
+     *
+     * @param scanner джерело введення
+     * @param store   магазин
+     */
+    private static void searchByUuid(Scanner scanner, Store store) {
+        String text = readNonEmpty(scanner, "Введіть UUID: ");
+        try {
+            int index = store.findByUuid(text);
+            if (index < 0) {
+                System.out.println("Не знайдено.");
+                return;
+            }
+            System.out.println("\nЗнайдено:");
+            System.out.println(store.describe(index));
+            System.out.println("UUID: " + store.getPhone(index).getUuid());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: некоректний формат UUID.");
+        }
     }
 
     /**
@@ -139,7 +165,6 @@ public class Main {
 
     /**
      * Підменю вибору критерію сортування. Пункт 0 повертає в головне меню.
-     * Для кожного критерію використовується лямбда-вираз, що реалізує Comparator.
      *
      * @param scanner джерело введення
      * @param store   магазин
@@ -204,7 +229,7 @@ public class Main {
             System.out.println((i + 1) + ". " + phones.get(i));
         }
     }
-
+    
     /**
      * Підменю пошуку. Пункт 0 повертає в головне меню.
      *
@@ -275,7 +300,7 @@ public class Main {
             System.out.println((i + 1) + ". " + store.describe(found.get(i)));
         }
     }
-    
+
     /**
      * Дає обрати тип товару, вводить дані й додає в магазин через addNewPhone.
      * Пункт 0 повертає в головне меню.
@@ -313,7 +338,7 @@ public class Main {
             Phone phone = buildPhone(scanner, type, brand, model, price, memory, color, year);
             int quantity = readInt(scanner, "Кількість: ");
             store.addNewPhone(phone, quantity);
-            System.out.println("Товар додано.");
+            System.out.println("Товар додано. UUID: " + phone.getUuid());
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
             System.out.println("Товар не додано.");
