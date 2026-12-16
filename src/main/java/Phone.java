@@ -1,11 +1,13 @@
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Абстрактний клас, що описує мобільний телефон.
  * Усі поля перевіряються на коректність у конструкторі та сетерах.
- * Реалізує Comparable для сортування за брендом, моделлю та ціною.
+ * Реалізує Comparable для сортування та Identifiable для доступу до UUID.
  */
-public abstract class Phone implements Comparable<Phone> {
+public abstract class Phone implements Comparable<Phone>, Identifiable {
+    private final UUID uuid;
     private String brand;
     private String model;
     private double price;
@@ -15,6 +17,7 @@ public abstract class Phone implements Comparable<Phone> {
 
     /**
      * Створює новий телефон з перевіркою всіх параметрів.
+     * UUID генерується автоматично.
      *
      * @param brand    бренд (не порожній)
      * @param model    модель (не порожня)
@@ -25,6 +28,7 @@ public abstract class Phone implements Comparable<Phone> {
      * @throws IllegalArgumentException якщо будь-який параметр некоректний
      */
     protected Phone(String brand, String model, double price, int memoryGb, Color color, int year) {
+        this.uuid = UUID.randomUUID();
         setBrand(brand);
         setModel(model);
         setPrice(price);
@@ -34,7 +38,8 @@ public abstract class Phone implements Comparable<Phone> {
     }
 
     /**
-     * Конструктор копіювання для нащадків.
+     * Конструктор копіювання для нащадків. Копія є новим об'єктом
+     * і отримує новий UUID.
      *
      * @param other телефон, дані якого копіюються
      * @throws IllegalArgumentException якщо other дорівнює null
@@ -43,12 +48,23 @@ public abstract class Phone implements Comparable<Phone> {
         if (other == null) {
             throw new IllegalArgumentException("Телефон для копіювання не може бути null");
         }
+        this.uuid = UUID.randomUUID();
         setBrand(other.brand);
         setModel(other.model);
         setPrice(other.price);
         setMemoryGb(other.memoryGb);
         setColor(other.color);
         setYear(other.year);
+    }
+
+    /**
+     * Повертає унікальний ідентифікатор телефону.
+     *
+     * @return UUID телефону
+     */
+    @Override
+    public UUID getUuid() {
+        return uuid;
     }
 
     /**
@@ -205,7 +221,16 @@ public abstract class Phone implements Comparable<Phone> {
     }
 
     /**
-     * Повертає текстове представлення телефону.
+     * Повертає короткий опис: тип, бренд, модель і UUID.
+     *
+     * @return короткий рядок з UUID
+     */
+    public String toShortString() {
+        return getClass().getSimpleName() + ": " + brand + " " + model + " | UUID: " + uuid;
+    }
+
+    /**
+     * Повертає текстове представлення телефону (без UUID).
      *
      * @return рядок з усіма полями
      */
@@ -217,7 +242,7 @@ public abstract class Phone implements Comparable<Phone> {
     }
 
     /**
-     * Порівнює телефони за всіма полями.
+     * Порівнює телефони за всіма полями, крім UUID.
      *
      * @param o інший об'єкт
      * @return true, якщо всі поля збігаються
