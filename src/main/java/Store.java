@@ -103,15 +103,49 @@ public class Store {
     }
 
     /**
-     * Видаляє позицію (телефон і його кількість) за індексом.
+     * Модифікує товар: знаходить existingObject за equals і замінює його
+     * на newObject. Кількість одиниць зберігається.
      *
-     * @param index індекс від 0
-     * @throws IllegalArgumentException якщо індекс некоректний
+     * @param existingObject наявний товар
+     * @param newObject      новий товар (з оновленими даними)
+     * @return true, якщо оновлення виконано, false, якщо товар не знайдено
+     * @throws IllegalArgumentException якщо аргумент null або новий товар
+     *                                  збігається з іншою позицією
      */
-    public void removePosition(int index) {
-        checkIndex(index);
+    public boolean update(Phone existingObject, Phone newObject) {
+        if (existingObject == null || newObject == null) {
+            throw new IllegalArgumentException("Товар не може бути null");
+        }
+        int index = indexOf(existingObject);
+        if (index < 0) {
+            return false;
+        }
+        int duplicate = indexOf(newObject);
+        if (duplicate >= 0 && duplicate != index) {
+            throw new IllegalArgumentException("Такий товар уже є в магазині");
+        }
+        phones.set(index, newObject);
+        return true;
+    }
+
+    /**
+     * Видаляє товар разом з його кількістю.
+     *
+     * @param existingObject товар для видалення
+     * @return true, якщо видалення виконано, false, якщо товар не знайдено
+     * @throws IllegalArgumentException якщо аргумент null
+     */
+    public boolean delete(Phone existingObject) {
+        if (existingObject == null) {
+            throw new IllegalArgumentException("Товар не може бути null");
+        }
+        int index = indexOf(existingObject);
+        if (index < 0) {
+            return false;
+        }
         phones.remove(index);
         quantities.remove(index);
+        return true;
     }
 
     /**
